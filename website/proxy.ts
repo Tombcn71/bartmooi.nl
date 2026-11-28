@@ -15,7 +15,7 @@ export function proxy(req: NextRequest) {
   if (host.startsWith("offerte.")) return offerte(req);
   // Op www horen deze onderdelen niet: stuur door naar hun eigen adres (lokaal testen blijft werken).
   const p = req.nextUrl.pathname;
-  if (host.endsWith("bartmooi.nl") && (p.startsWith("/offerte-app") || p.startsWith("/kantoor"))) {
+  if (host.endsWith("bartmooi.nl") && (p.startsWith("/offerte-app") || p.startsWith("/kantoor")) && !p.startsWith("/offerte-app/api/cron")) {
     const sub = p.startsWith("/kantoor") ? "kantoor" : "offerte";
     return NextResponse.redirect(`https://${sub}.bartmooi.nl${p.replace(/^\/(offerte-app|kantoor)/, "") || "/"}${req.nextUrl.search}`);
   }

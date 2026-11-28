@@ -10,6 +10,7 @@ const beveiliging = [
 ];
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["@resvg/resvg-js"],
   trailingSlash: true,
   cacheComponents: true,
   partialPrefetching: true,

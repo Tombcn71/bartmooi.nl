@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
  * bent, ook als je binnen de app doorklikt (bijvoorbeeld van de web app naar de calculator).
  */
 export function NavGate({ children }: { children: React.ReactNode }) {
-  const pad = usePathname() ?? "";
+  const pad = (usePathname() ?? "").replace(/(.)\/$/, "$1");
   const verberg =
     pad.startsWith("/admin") ||
     pad.startsWith("/meten") ||

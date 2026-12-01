@@ -44,7 +44,7 @@ export function MonteurOnderbalk({ actief }: { actief: "maken" | "link" | null }
 
 /** Op de schermen van de web app (Link versturen e.d.). Op het startscherm staan de grote knoppen al, daar dus niet. */
 export function AppOnderbalk() {
-  const pad = usePathname() ?? "";
+  const pad = (usePathname() ?? "").replace(/(.)\/$/, "$1");
   if (pad === "/meten") return null;
   return <MonteurOnderbalk actief={pad.startsWith("/meten/reageer") ? "link" : pad.startsWith("/meten/inmeten") ? "maken" : null} />;
 }

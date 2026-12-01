@@ -8,7 +8,7 @@ import { GeminiAssistent } from "@/app/(offerte)/offerte-app/test-assistent/Gemi
  * van pagina wisselt. Niet bij het beheer van Bart, de monteur-pagina's, de widget en de testpagina.
  */
 export function AssistentGlobaal() {
-  const pad = usePathname() || "/";
+  const pad = (usePathname() || "/").replace(/(.)\/$/, "$1");
   // Na het maximum aantal gesprekken deze maand verdwijnt de bal.
   const [beschikbaar, setBeschikbaar] = useState<boolean | null>(null);
   useEffect(() => {

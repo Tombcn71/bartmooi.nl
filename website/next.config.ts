@@ -21,7 +21,16 @@ const nextConfig: NextConfig = {
   images: { formats: ["image/avif", "image/webp"], minimumCacheTTL: 31536000, qualities: [10, 45, 60, 75] },
   async headers() {
     return [
-      { source: "/:path*", headers: beveiliging },
+      // De website mag nergens in een frame; de calculator wel, maar alleen in bartmooi.nl (de AI-assistent in de hero).
+      { source: "/:path*", missing: [{ type: "host", value: "offerte.bartmooi.nl" }], headers: beveiliging },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "offerte.bartmooi.nl" }],
+        headers: [
+          ...beveiliging.filter((h) => h.key !== "X-Frame-Options"),
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self' https://bartmooi.nl https://www.bartmooi.nl" },
+        ],
+      },
       { source: "/img/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
     ];
   },

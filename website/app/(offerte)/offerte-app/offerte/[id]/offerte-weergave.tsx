@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Link2, Mail, FileText } from "lucide-react";
+import { Check, Download, Link2, Mail, FileText } from "lucide-react";
 import { TekeningFoto } from "@/app/(offerte)/offerte-app/components/TekeningFoto";
 import { useT, useTaal } from "@/app/(offerte)/offerte-app/components/TaalContext";
 import { LOCALE, type Taal } from "@/offerte/lib/taal";
@@ -261,6 +261,10 @@ export function OfferteWeergave({
           <a href={deelLink("mail")} aria-label={t("Delen via e-mail")}
             className="flex size-11 items-center justify-center rounded-full bg-brand text-white">
             <Mail className="size-5" />
+          </a>
+          <a href={`/api/offerte/${offerteId}/klant?download=1`} aria-label={t("Download als pdf")}
+            className="flex size-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700">
+            <Download className="size-5" />
           </a>
           <button type="button" onClick={kopieer} aria-label={t("Kopieer link")}
             className="flex size-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700">

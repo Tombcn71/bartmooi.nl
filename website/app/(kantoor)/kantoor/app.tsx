@@ -118,6 +118,7 @@ export default function Start() {
   const s = useKantoorDB();
   const { leden } = useTeam();
   const deel = hash.split("/")[0];
+  const [bekijk, setBekijk] = useState<string | null>(null);
   // Monteurs: standaard Pools, Nederlands kan; de keuze wordt onthouden op deze telefoon.
   const [taal, zetTaal] = useState<Taal>("pl");
   useEffect(() => { try { const t = localStorage.getItem("bm-taal"); if (t === "nl" || t === "pl") zetTaal(t); } catch {} }, []);
@@ -133,7 +134,7 @@ export default function Start() {
 
   if (!s.geladen) return <main className="grid min-h-dvh place-items-center text-slate-500">…</main>;
   const bart = s.rol === "bart";
-  const naam = s.rol === "monteur" ? (s.naam as string) : leden[0]?.naam ?? "";
+  const naam = s.rol === "monteur" ? (s.naam as string) : leden.find((l) => l.naam === bekijk)?.naam ?? leden[0]?.naam ?? "";
   const rol: null | { soort: "monteur"; naam: string } | { soort: "bart" } =
     bart && deel === "kantoor" ? { soort: "bart" } : s.rol && deel === "monteur" ? { soort: "monteur", naam } : null;
   const uitloggen = async () => { await logout(); ga(""); };
@@ -146,7 +147,15 @@ export default function Start() {
         <button onClick={() => ga(bart ? "kantoor" : "monteur")} aria-label="Home" className="flex items-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-[#1E5079]"><Home className="size-4" /></button>
         <button onClick={() => history.back()} aria-label="Terug" className="flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-[#1E5079]"><ChevronLeft className="size-4" /> {taal === "pl" ? "Wstecz" : "Terug"}</button>
         <button onClick={() => history.forward()} aria-label="Vooruit" className="flex items-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-[#1E5079]"><ChevronRight className="size-4" /></button>
-        {bart && leden.length > 0 && <button onClick={() => ga(rol.soort === "bart" ? "monteur" : "kantoor")} className="ml-auto flex items-center gap-1.5 rounded-xl bg-[#1E5079] px-3 py-2 text-sm font-semibold text-white">{rol.soort === "bart" ? <><HardHat className="size-4" /> Bekijk als monteur</> : <><UserCog className="size-4" /> Naar kantoor</>}</button>}
+        {bart && leden.length > 0 && (
+          <span className="ml-auto flex items-center gap-2">
+            {rol.soort === "monteur" && <button onClick={() => ga("kantoor")} className="flex items-center gap-1.5 rounded-xl bg-[#1E5079] px-3 py-2 text-sm font-semibold text-white"><UserCog className="size-4" /> Naar kantoor</button>}
+            <select value={rol.soort === "monteur" ? naam : ""} onChange={(e) => { if (e.target.value) { setBekijk(e.target.value); ga("monteur"); } }} aria-label="Bekijk als monteur" className="rounded-xl border border-[#1E5079] bg-white px-3 py-2 text-sm font-semibold text-[#1E5079]">
+              <option value="">Bekijk als monteur…</option>
+              {leden.map((l) => <option key={l.naam} value={l.naam}>{l.naam}</option>)}
+            </select>
+          </span>
+        )}
         {rol.soort === "bart" && <TaalKnop taal={taal} setTaal={setTaal} />}
         {!bart && <button onClick={uitloggen} className="ml-auto rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-600">{taal === "pl" ? "Wyloguj" : "Uitloggen"}</button>}
       </div>

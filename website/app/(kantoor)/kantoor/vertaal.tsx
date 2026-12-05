@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 /* Kantoor van Bart in het Pools: alle vaste teksten worden vertaald, ingevulde dingen (namen, projecten, opdrachten) blijven zoals ze zijn. */
 const PL: Record<string, string> = {
+  "Te betalen": "Do zapłaty",
   "Voorbeeldgegevens laden": "Wczytaj dane przykładowe",
   "Vul bij het maken een e-mailadres in om de factuur te kunnen versturen.": "Podaj adres e-mail przy tworzeniu, aby móc wysłać fakturę.",
   "Opnieuw versturen": "Wyślij ponownie",
@@ -146,6 +147,7 @@ const REGELS: [RegExp, (...m: string[]) => string][] = [
   [/^Btw (\d+)%$/, (_, a) => `VAT ${a}%`],
   [/^(.+) · aan opdrachtgever$/, (_, a) => `${a} · dla zleceniodawcy`],
   [/^(.+) · van monteur$/, (_, a) => `${a} · od montera`],
+  [/^(.+) · Te betalen$/, (_, a) => `${a} · Do zapłaty`],
   [/^(.+) · Concept$/, (_, a) => `${a} · Szkic`],
   [/^(.+) · Verstuurd$/, (_, a) => `${a} · Wysłana`],
   [/^(.+) · Betaald$/, (_, a) => `${a} · Zapłacone`],

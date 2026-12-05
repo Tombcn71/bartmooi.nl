@@ -123,8 +123,8 @@ export function useKlantFacturen() {
   return [lijst, zet] as const;
 }
 const datumLang = (iso: string) => new Date(iso + "T12:00").toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
-const STATUS_NAAM = { concept: "Concept", verstuurd: "Verstuurd", betaald: "Betaald" } as const;
-const STATUS_KLEUR = { concept: "bg-slate-100 text-slate-700", verstuurd: "bg-amber-100 text-amber-800", betaald: "bg-green-100 text-green-800" } as const;
+const STATUS_NAAM = { concept: "Concept", verstuurd: "Verstuurd", betaald: "Betaald", tebetalen: "Te betalen" } as const;
+const STATUS_KLEUR = { concept: "bg-slate-100 text-slate-700", verstuurd: "bg-amber-100 text-amber-800", betaald: "bg-green-100 text-green-800", tebetalen: "bg-amber-100 text-amber-800" } as const;
 
 function volgendNummer(lijst: KlantFactuur[]) {
   const jaar = new Date().getFullYear();
@@ -309,7 +309,7 @@ export function FacturenKantoor({ data, leden, projecten }: { data: Record<strin
       {deel === "alle" && (() => {
         const rijen = [
           ...kf.map((f) => ({ soort: "klant" as const, id: f.id, nummer: f.nummer, datum: f.datum, titel: f.project.split(", ").slice(1).join(", ") || f.project, sub: `${f.project.split(", ")[0]} · aan opdrachtgever`, bedrag: f.totaal, status: f.status })),
-          ...alle.map((f) => { const d = new Date(f.maandag); d.setDate(d.getDate() + 4); return { soort: "monteur" as const, id: f.id, nummer: f.nummer, datum: d.toISOString().slice(0, 10), titel: f.lid?.bedrijf || f.naam, sub: `${f.naam} · week ${f.week} · van monteur`, bedrag: f.totaal, status: (betaald[f.id] ? "betaald" : "verstuurd") as KlantFactuur["status"] }; }),
+          ...alle.map((f) => { const d = new Date(f.maandag); d.setDate(d.getDate() + 4); return { soort: "monteur" as const, id: f.id, nummer: f.nummer, datum: d.toISOString().slice(0, 10), titel: f.lid?.bedrijf || f.naam, sub: `${f.naam} · week ${f.week} · van monteur`, bedrag: f.totaal, status: (betaald[f.id] ? "betaald" : "tebetalen") as keyof typeof STATUS_NAAM }; }),
         ]
           .filter((x) => soort === "alles" || x.soort === soort)
           .filter((x) => filter === "alles" || (filter === "betaald" ? x.status === "betaald" : x.status !== "betaald"))

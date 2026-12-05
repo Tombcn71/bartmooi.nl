@@ -33,14 +33,14 @@ export default function Admin() {
       <main className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-md flex-col justify-center gap-4 p-4 pb-20 md:min-h-[calc(100dvh-5rem)]">
         {status === "uit" && (
           <form onSubmit={login} className="space-y-3 rounded-2xl bg-white p-6 shadow-sm">
-            <h1 className="text-2xl font-bold">Welkom terug, Bart</h1>
+            <h1 className="text-2xl font-bold">Welkom terug, Bart 👋</h1>
             <p className="text-slate-600">Vul je wachtwoord in om verder te gaan.</p>
             <input type="password" autoFocus autoComplete="current-password" value={wachtwoord} onChange={(e) => setWachtwoord(e.target.value)} placeholder="Wachtwoord" className="w-full rounded-xl border border-slate-300 p-3 text-base outline-none focus:border-[#1E5079]" />
             {fout && <p className="text-sm font-semibold text-red-600">{fout}</p>}
             <button disabled={!wachtwoord} className="w-full rounded-xl bg-[#1E5079] p-3 font-bold text-white disabled:opacity-40">Inloggen</button>
           </form>
         )}
-        {status === "in" && <h1 className="text-center text-2xl font-bold">Welkom terug, Bart</h1>}
+        {status === "in" && <h1 className="text-center text-2xl font-bold">Welkom terug, Bart 👋</h1>}
         {status === "in" &&
           TEGELS.map((t) => (
             <a key={t.titel} href={t.href} className="flex items-center gap-5 rounded-2xl border-2 border-slate-200 bg-white p-6 transition hover:border-[#1E5079] active:scale-[0.98]">

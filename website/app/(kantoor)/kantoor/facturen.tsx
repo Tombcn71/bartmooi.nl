@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useMap, zetDoc } from "./db";
 import { Check, FileText, Printer, Send, X } from "lucide-react";
 
 /* ---------- ZZP-facturen: de app maakt ze zelf uit de goedgekeurde uren ---------- */
@@ -9,13 +10,13 @@ export type Bedrijf = { naam: string; telefoon: string; bedrijf?: string; kvk?: 
 
 export type BartGegevens = { bedrijf: string; adres: string; kvk: string; btw: string; iban: string };
 export const BART: BartGegevens = { bedrijf: "BartMooi Kozijnen", adres: "Den Haag", kvk: "12345678", btw: "NL001234567B01", iban: "" };
-const BART_SLEUTEL = "bm-bart-gegevens";
-/** Barts eigen bedrijfsgegevens: staan op alle facturen. Bart vult ze zelf in. */
+/** Barts eigen bedrijfsgegevens: staan op alle facturen. Bart vult ze zelf in; ze staan in de database. */
 export function useBartGegevens() {
-  const [g, setG] = useState<BartGegevens>(BART);
-  useEffect(() => { try { const s = localStorage.getItem(BART_SLEUTEL); if (s) { Object.assign(BART, JSON.parse(s)); setG({ ...BART }); } } catch {} }, []);
-  const zet = (n: BartGegevens) => { Object.assign(BART, n); setG({ ...n }); try { localStorage.setItem(BART_SLEUTEL, JSON.stringify(n)); } catch {} };
-  return [g, zet] as const;
+  const [map] = useMap<BartGegevens>("instellingen");
+  const g = map["bart"];
+  if (g) Object.assign(BART, g);
+  const zet = (n: BartGegevens) => { Object.assign(BART, n); zetDoc("instellingen", "bart", n); };
+  return [{ ...BART }, zet] as const;
 }
 export const STANDAARD_TARIEF = 45;
 
@@ -55,16 +56,8 @@ export function maakFacturen(data: Record<string, Week>, leden: Bedrijf[]): Fact
     .sort((a, b) => b.maandag.getTime() - a.maandag.getTime() || a.naam.localeCompare(b.naam));
 }
 
-function useBewaard<T>(sleutel: string, begin: T) {
-  const [v, setV] = useState<T>(begin);
-  useEffect(() => { try { const s = localStorage.getItem(sleutel); if (s) setV(JSON.parse(s)); } catch {} }, [sleutel]);
-  const zet = (n: T) => { setV(n); try { localStorage.setItem(sleutel, JSON.stringify(n)); } catch {} };
-  return [v, zet] as const;
-}
-// Voorbeeldprijzen voor de demo (zelfde namen als de demoprojecten).
-const DEMO_PRIJS: Record<string, number> = { "Familie de Vries, Laan van Meerdervoort 12": 5500, "Familie Jansen, Zeestraat 31": 6000, "Van Dijk Bouw, Hoefkade 140": 9000 };
-export const useProjectPrijs = () => useBewaard<Record<string, number>>("bm-gefactureerd", DEMO_PRIJS);
-export const useBetaald = () => useBewaard<Record<string, boolean>>("bm-betaald", {});
+export const useProjectPrijs = () => useMap<number>("prijzen");
+export const useBetaald = () => useMap<boolean>("betaald");
 
 /* ---------- de factuur zelf, ook als pdf (via afdrukken → opslaan als pdf) ---------- */
 function factuurHtml(f: Factuur) {
@@ -120,7 +113,12 @@ export type KlantFactuur = {
   excl: number; btw: number; totaal: number; status: "concept" | "verstuurd" | "betaald";
 };
 const BTW_PERCENTAGE = 21;
-export const useKlantFacturen = () => useBewaard<KlantFactuur[]>("bm-klantfacturen", []);
+export function useKlantFacturen() {
+  const [map, zetMap] = useMap<KlantFactuur>("klantfacturen");
+  const lijst = Object.values(map).sort((a, b) => a.nummer.localeCompare(b.nummer));
+  const zet = (n: KlantFactuur[]) => zetMap(Object.fromEntries(n.map((f) => [f.id, f])));
+  return [lijst, zet] as const;
+}
 const datumLang = (iso: string) => new Date(iso + "T12:00").toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
 const STATUS_NAAM = { concept: "Concept", verstuurd: "Verstuurd", betaald: "Betaald" } as const;
 const STATUS_KLEUR = { concept: "bg-slate-100 text-slate-700", verstuurd: "bg-amber-100 text-amber-800", betaald: "bg-green-100 text-green-800" } as const;
@@ -247,6 +245,7 @@ function BartForm() {
 
 /* ---------- monteur: zijn eigen facturen ---------- */
 export function MijnFacturen({ naam, data, leden, pl }: { naam: string; data: Record<string, Week>; leden: Bedrijf[]; pl: boolean }) {
+  useBartGegevens();
   const [betaald] = useBetaald();
   const [open, setOpen] = useState<Factuur | null>(null);
   const mijn = maakFacturen(data, leden).filter((f) => f.naam === naam);
@@ -272,6 +271,7 @@ export function MijnFacturen({ naam, data, leden, pl }: { naam: string; data: Re
 
 /* ---------- Bart: inkomende facturen en wat elk project oplevert ---------- */
 export function FacturenKantoor({ data, leden, projecten }: { data: Record<string, Week>; leden: Bedrijf[]; projecten: string[] }) {
+  useBartGegevens();
   const [betaald, zetBetaald] = useBetaald();
   const [klant, zetKlant] = useProjectPrijs();
   const [deel, setDeel] = useState<"alle" | "in" | "project">("alle");

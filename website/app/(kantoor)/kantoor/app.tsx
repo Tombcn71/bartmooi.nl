@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { login, logout, useKantoorDB, useMap, zetDoc } from "./db";
 import { MijnCertificaten, CertificatenKantoor } from "./certificaten";
 import { Installeren } from "./installeren";
 import { Vertaal } from "./vertaal";
@@ -18,75 +19,37 @@ type Regel = { dag: number; klant: string; uren: number; notitie: string };
 type Week = { regels: Regel[]; ingestuurd: boolean; goedgekeurd: boolean };
 
 /* ---------- het team van Bart: wie er werken (Bart stelt dit zelf in) ---------- */
-type Lid = { naam: string; telefoon: string; pin?: string; taal?: Taal; bedrijf?: string; kvk?: string; btw?: string; iban?: string; tarief?: number };
-const STANDAARD_TEAM: Lid[] = [
-  { naam: "Piotr", telefoon: "06 1111 1111", bedrijf: "PN Montage", kvk: "81234567", btw: "NL862345678B01", iban: "NL12 INGB 0001 2345 67", tarief: 45 },
-  { naam: "Marek", telefoon: "06 2222 2222", bedrijf: "Marek Bouw", kvk: "82345678", btw: "NL863456789B01", iban: "NL34 RABO 0123 4567 89", tarief: 42.5 },
-  { naam: "Tomasz", telefoon: "06 3333 3333", bedrijf: "TK Kozijnwerk", kvk: "83456789", btw: "NL864567890B01", iban: "NL56 ABNA 0234 5678 90", tarief: 45 },
-  { naam: "Kamil", telefoon: "06 4444 4444", bedrijf: "Kamil Klusbedrijf", kvk: "84567890", btw: "NL865678901B01", iban: "NL78 INGB 0003 4567 89", tarief: 40 },
-  { naam: "Paweł", telefoon: "06 5555 5555", bedrijf: "PW Afbouw", kvk: "85678901", btw: "NL866789012B01", iban: "NL90 BUNQ 2045 6789 01", tarief: 42.5 },
+type Lid = { naam: string; telefoon: string; pin?: string; taal?: Taal; volgorde?: number; bedrijf?: string; kvk?: string; btw?: string; iban?: string; tarief?: number };
+const VOORBEELD_TEAM: Lid[] = [
+  { naam: "Piotr", telefoon: "06 1111 1111", pin: "1111", bedrijf: "PN Montage", kvk: "81234567", btw: "NL862345678B01", iban: "NL12 INGB 0001 2345 67", tarief: 45 },
+  { naam: "Marek", telefoon: "06 2222 2222", pin: "2222", bedrijf: "Marek Bouw", kvk: "82345678", btw: "NL863456789B01", iban: "NL34 RABO 0123 4567 89", tarief: 42.5 },
+  { naam: "Tomasz", telefoon: "06 3333 3333", pin: "3333", bedrijf: "TK Kozijnwerk", kvk: "83456789", btw: "NL864567890B01", iban: "NL56 ABNA 0234 5678 90", tarief: 45 },
+  { naam: "Kamil", telefoon: "06 4444 4444", pin: "4444", bedrijf: "Kamil Klusbedrijf", kvk: "84567890", btw: "NL865678901B01", iban: "NL78 INGB 0003 4567 89", tarief: 40 },
+  { naam: "Paweł", telefoon: "06 5555 5555", pin: "5555", bedrijf: "PW Afbouw", kvk: "85678901", btw: "NL866789012B01", iban: "NL90 BUNQ 2045 6789 01", tarief: 42.5 },
 ];
-let teamNu: Lid[] = STANDAARD_TEAM;
-const luisteraars = new Set<() => void>();
-function laadTeam() {
-  try { const t = localStorage.getItem("bm-team"); if (t) teamNu = JSON.parse(t); } catch {}
-}
-function zetTeam(t: Lid[]) {
-  teamNu = t;
-  try { localStorage.setItem("bm-team", JSON.stringify(t)); } catch {}
-  luisteraars.forEach((f) => f());
-}
 function useTeam() {
-  const [, ververs] = useState(0);
-  useEffect(() => {
-    laadTeam();
-    const f = () => ververs((n) => n + 1);
-    luisteraars.add(f);
-    f();
-    return () => { luisteraars.delete(f); };
-  }, []);
-  return { leden: teamNu, team: teamNu.map((l) => l.naam), zetTeam };
+  const [map, zetMap] = useMap<Lid>("team");
+  const leden = Object.values(map).sort((a, b) => (a.volgorde ?? 0) - (b.volgorde ?? 0) || a.naam.localeCompare(b.naam));
+  const zetTeam = (t: Lid[]) => zetMap(Object.fromEntries(t.map((l, i) => [l.naam, { ...l, volgorde: l.volgorde ?? Date.now() + i }])));
+  return { leden, team: leden.map((l) => l.naam), zetTeam };
 }
 const KLANTEN = ["Familie de Vries, Laan van Meerdervoort 12", "Familie Jansen, Zeestraat 31", "Van Dijk Bouw, Hoefkade 140"];
 
 /* ---------- projecten: Bart stelt zelf in waar gewerkt wordt ---------- */
-let projectenNu: string[] = KLANTEN;
-let infoNu: Record<string, string> = {
-  [KLANTEN[0]]: "Kozijnen vervangen: 4 kunststof kozijnen achterkant, oude eruit en afvoeren.",
-  [KLANTEN[1]]: "Rolluiken: 3 elektrische rolluiken aan de voorkant.",
-  [KLANTEN[2]]: "Nieuwbouw: inmeten en plaatsen van 6 aluminium ramen.",
-};
 type Periode = { start: string; eind: string };
-let periodeNu: Record<string, Periode> = {};
-function zetPeriode(i: Record<string, Periode>) {
-  periodeNu = i;
-  try { localStorage.setItem("bm-project-periode", JSON.stringify(i)); } catch {}
-  projLuisteraars.forEach((f) => f());
-}
+type Proj = { info?: string; start?: string; eind?: string; volgorde?: number };
 function isoDag(d: Date) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 function datumNL(iso: string) { return iso ? new Date(iso + "T12:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short" }) : ""; }
 function periodeTekst(p?: Periode) { if (!p || (!p.start && !p.eind)) return ""; return `${datumNL(p.start) || "?"} – ${datumNL(p.eind) || "?"}`; }
-function zetInfo(i: Record<string, string>) {
-  infoNu = i;
-  try { localStorage.setItem("bm-project-info", JSON.stringify(i)); } catch {}
-  projLuisteraars.forEach((f) => f());
-}
-const projLuisteraars = new Set<() => void>();
-function zetProjecten(p: string[]) {
-  projectenNu = p;
-  try { localStorage.setItem("bm-projecten", JSON.stringify(p)); } catch {}
-  projLuisteraars.forEach((f) => f());
-}
 function useProjecten() {
-  const [, ververs] = useState(0);
-  useEffect(() => {
-    try { const t = localStorage.getItem("bm-projecten"); if (t) projectenNu = JSON.parse(t); const i = localStorage.getItem("bm-project-info"); if (i) infoNu = JSON.parse(i); const pe = localStorage.getItem("bm-project-periode"); if (pe) periodeNu = JSON.parse(pe); else { const m = new Date(); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); const plus = (n: number) => { const d = new Date(m); d.setDate(d.getDate() + n); return isoDag(d); }; periodeNu = { [KLANTEN[0]]: { start: plus(-7), eind: plus(11) }, [KLANTEN[1]]: { start: plus(0), eind: plus(1) }, [KLANTEN[2]]: { start: plus(2), eind: plus(25) } }; } } catch {}
-    const f = () => ververs((n) => n + 1);
-    projLuisteraars.add(f);
-    f();
-    return () => { projLuisteraars.delete(f); };
-  }, []);
-  return { projecten: projectenNu, zetProjecten, info: infoNu, zetInfo, periode: periodeNu, zetPeriode };
+  const [map, zetMap] = useMap<Proj>("projecten");
+  const projecten = Object.keys(map).sort((a, b) => (map[a].volgorde ?? 0) - (map[b].volgorde ?? 0) || a.localeCompare(b));
+  const info = Object.fromEntries(projecten.filter((k) => map[k].info).map((k) => [k, map[k].info as string]));
+  const periode = Object.fromEntries(projecten.filter((k) => map[k].start || map[k].eind).map((k) => [k, { start: map[k].start ?? "", eind: map[k].eind ?? "" }]));
+  const zetProjecten = (p: string[]) => zetMap(Object.fromEntries(p.map((k, i) => [k, map[k] ?? { volgorde: Date.now() + i }])));
+  const zetInfo = (i: Record<string, string>) => zetMap(Object.fromEntries(projecten.map((k) => [k, { ...map[k], info: i[k] ?? "" }])));
+  const zetPeriode = (i: Record<string, Periode>) => zetMap(Object.fromEntries(projecten.map((k) => [k, { ...map[k], start: i[k]?.start ?? "", eind: i[k]?.eind ?? "" }])));
+  return { projecten, zetProjecten, info, zetInfo, periode, zetPeriode };
 }
 
 const T = {
@@ -115,37 +78,13 @@ function weeknummer(maandag: Date) {
 }
 /** 7,5 → "7:30" */
 const uurTekst = (u: number) => `${Math.floor(u)}:${String(Math.round((u % 1) * 60)).padStart(2, "0")}`;
-const sleutel = (monteur: string, maandag: Date) => `${monteur}|${maandag.toISOString().slice(0, 10)}`;
+const sleutel = (monteur: string, maandag: Date) => `${monteur}|${isoDag(maandag)}`;
 const datumKort = (d: Date, taal: Taal) => d.toLocaleDateString(taal === "pl" ? "pl-PL" : "nl-NL", { day: "numeric", month: "short" });
 
-/* ---------- opslag (alleen in deze browser) ---------- */
+/* ---------- uren en planning: staan in de database ---------- */
 function useOpslag() {
-  const [data, setData] = useState<Record<string, Week>>({});
-  useEffect(() => {
-    try {
-      const s = localStorage.getItem("bm-werkbonnen");
-      if (s) setData(JSON.parse(s));
-      else {
-        // Een paar voorbeelduren, zodat Barts scherm niet leeg is.
-        const m = maandagVan(new Date());
-        const vorige = new Date(m); vorige.setDate(vorige.getDate() - 7);
-        const vol = (k: string, u: number) => [0, 1, 2, 3, 4].map((dag) => ({ dag, klant: k, uren: u, notitie: "" }));
-        setData({
-          [sleutel("Piotr", vorige)]: { ingestuurd: true, goedgekeurd: true, regels: vol(KLANTEN[0], 8) },
-          [sleutel("Marek", vorige)]: { ingestuurd: true, goedgekeurd: true, regels: vol(KLANTEN[0], 7.5) },
-          [sleutel("Tomasz", vorige)]: { ingestuurd: true, goedgekeurd: true, regels: vol(KLANTEN[1], 8) },
-          [sleutel("Piotr", m)]: { ingestuurd: true, goedgekeurd: false, regels: [0, 1, 2].map((dag) => ({ dag, klant: KLANTEN[0], uren: 8, notitie: dag === 0 ? "Oude kozijnen eruit" : "" })).concat([{ dag: 3, klant: KLANTEN[1], uren: 6, notitie: "Rolluiken" }]) },
-          [sleutel("Marek", m)]: { ingestuurd: false, goedgekeurd: false, regels: [{ dag: 0, klant: KLANTEN[2], uren: 7.5, notitie: "" }] },
-        });
-      }
-    } catch {}
-  }, []);
-  const bewaar = (k: string, w: Week) =>
-    setData((d) => {
-      const n = { ...d, [k]: w };
-      try { localStorage.setItem("bm-werkbonnen", JSON.stringify(n)); } catch {}
-      return n;
-    });
+  const [data] = useMap<Week>("uren");
+  const bewaar = (k: string, w: Week) => zetDoc("uren", k, w);
   return { data, bewaar };
 }
 
@@ -153,28 +92,8 @@ function useOpslag() {
 type Plan = { klant: string; instructie: string };
 const planSleutel = (monteur: string, maandag: Date, dag: number) => `${sleutel(monteur, maandag)}|${dag}`;
 function usePlanning() {
-  const [plan, setPlan] = useState<Record<string, Plan>>({});
-  useEffect(() => {
-    try {
-      const s = localStorage.getItem("bm-planning");
-      if (s) return setPlan(JSON.parse(s));
-      const m = maandagVan(new Date());
-      const v: Record<string, Plan> = {};
-      [0, 1, 2, 3, 4].forEach((d) => {
-        v[planSleutel("Piotr", m, d)] = { klant: KLANTEN[0], instructie: d === 0 ? "Oude kozijnen eruit, puin in de container voor de deur." : "Nieuwe kozijnen plaatsen en afkitten." };
-        v[planSleutel("Marek", m, d)] = { klant: KLANTEN[0], instructie: "Samen met Piotr." };
-        v[planSleutel("Tomasz", m, d)] = { klant: d < 2 ? KLANTEN[1] : KLANTEN[2], instructie: d < 2 ? "Rolluiken ophangen, sleutel bij de buren (nr. 33)." : "Inmeten 6 ramen, foto's maken." };
-      });
-      setPlan(v);
-    } catch {}
-  }, []);
-  const zetPlan = (k: string, p: Plan | null) =>
-    setPlan((o) => {
-      const n = { ...o };
-      if (p) n[k] = p; else delete n[k];
-      try { localStorage.setItem("bm-planning", JSON.stringify(n)); } catch {}
-      return n;
-    });
+  const [plan] = useMap<Plan>("planning");
+  const zetPlan = (k: string, p: Plan | null) => zetDoc("planning", k, p);
   return { plan, zetPlan };
 }
 
@@ -192,53 +111,60 @@ function useHash() {
 
 export default function Start() {
   const [hash, ga] = useHash();
+  const s = useKantoorDB();
+  const { leden } = useTeam();
   const deel = hash.split("/")[0];
-  // Wie als monteur is ingelogd, blijft ingelogd op deze telefoon.
-  const [ingelogd, setIngelogd] = useState<string | null>(null);
-  useEffect(() => { try { setIngelogd(localStorage.getItem("bm-monteur")); } catch {} }, []);
-  const rol: null | { soort: "monteur"; naam: string } | { soort: "bart" } = deel === "monteur" ? { soort: "monteur", naam: ingelogd ?? "Piotr" } : deel === "kantoor" ? { soort: "bart" } : null;
-  const setRol = (r: typeof rol) => {
-    if (r?.soort === "monteur") { try { localStorage.setItem("bm-monteur", r.naam); } catch {} setIngelogd(r.naam); }
-    r ? ga(r.soort === "bart" ? "kantoor" : "monteur") : ga("");
-  };
-  const uitloggen = () => { try { localStorage.removeItem("bm-monteur"); } catch {} setIngelogd(null); ga(""); };
   // Monteurs: standaard Pools, Nederlands kan; de keuze wordt onthouden op deze telefoon.
   const [taal, zetTaal] = useState<Taal>("pl");
   useEffect(() => { try { const t = localStorage.getItem("bm-taal"); if (t === "nl" || t === "pl") zetTaal(t); } catch {} }, []);
   const setTaal = (t: Taal) => { zetTaal(t); try { localStorage.setItem("bm-taal", t); } catch {} };
   const opslag = { ...useOpslag(), ...usePlanning() };
-  const t = T[taal];
 
-  if (!rol) return <Inloggen taal={taal} setTaal={setTaal} kies={setRol} />;
+  // Wie je bent bepaalt wat je ziet: Bart gaat naar het kantoor, een monteur naar zijn eigen scherm.
+  useEffect(() => {
+    if (!s.geladen) return;
+    if (s.rol === "monteur" && deel !== "monteur") ga("monteur");
+    if (s.rol === "bart" && deel !== "kantoor" && deel !== "monteur") ga("kantoor");
+  }, [s.geladen, s.rol, deel]);
+
+  if (!s.geladen) return <main className="grid min-h-dvh place-items-center text-slate-500">…</main>;
+  const bart = s.rol === "bart";
+  const naam = s.rol === "monteur" ? (s.naam as string) : leden[0]?.naam ?? "";
+  const rol: null | { soort: "monteur"; naam: string } | { soort: "bart" } =
+    bart && deel === "kantoor" ? { soort: "bart" } : s.rol && deel === "monteur" ? { soort: "monteur", naam } : null;
+  const uitloggen = async () => { await logout(); ga(""); };
+
+  if (!rol) return <Inloggen taal={taal} setTaal={setTaal} />;
 
   return (
     <Vertaal aan={rol.soort === "bart" && taal === "pl"}>
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 pt-3 md:px-8">
-        <button onClick={() => ga("")} aria-label="Home" className="flex items-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-[#1E5079]"><Home className="size-4" /></button>
+        <button onClick={() => ga(bart ? "kantoor" : "monteur")} aria-label="Home" className="flex items-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-[#1E5079]"><Home className="size-4" /></button>
         <button onClick={() => history.back()} aria-label="Terug" className="flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-[#1E5079]"><ChevronLeft className="size-4" /> {taal === "pl" ? "Wstecz" : "Terug"}</button>
         <button onClick={() => history.forward()} aria-label="Vooruit" className="flex items-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-[#1E5079]"><ChevronRight className="size-4" /></button>
-        <button onClick={() => ga(rol.soort === "bart" ? "monteur" : "kantoor")} className="ml-auto flex items-center gap-1.5 rounded-xl bg-[#1E5079] px-3 py-2 text-sm font-semibold text-white">{rol.soort === "bart" ? <><HardHat className="size-4" /> Bekijk als monteur</> : <><UserCog className="size-4" /> {taal === "pl" ? "Biuro" : "Naar kantoor"}</>}</button>
+        {bart && leden.length > 0 && <button onClick={() => ga(rol.soort === "bart" ? "monteur" : "kantoor")} className="ml-auto flex items-center gap-1.5 rounded-xl bg-[#1E5079] px-3 py-2 text-sm font-semibold text-white">{rol.soort === "bart" ? <><HardHat className="size-4" /> Bekijk als monteur</> : <><UserCog className="size-4" /> Naar kantoor</>}</button>}
         {rol.soort === "bart" && <TaalKnop taal={taal} setTaal={setTaal} />}
-        {rol.soort === "monteur" && ingelogd && <button onClick={uitloggen} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-600">{taal === "pl" ? "Wyloguj" : "Uitloggen"}</button>}
+        {!bart && <button onClick={uitloggen} className="ml-auto rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-600">{taal === "pl" ? "Wyloguj" : "Uitloggen"}</button>}
       </div>
+      {s.fout && <p className="mx-auto mt-2 max-w-6xl px-4 text-sm font-semibold text-red-600 md:px-8">{s.fout}</p>}
       {rol.soort === "monteur" ? (
-        <MonteurOmgeving naam={rol.naam} taal={taal} setTaal={setTaal} terug={() => setRol(null)} {...opslag} />
+        <MonteurOmgeving naam={rol.naam} taal={taal} setTaal={setTaal} terug={() => ga("")} {...opslag} />
       ) : (
-        <KantoorOmgeving terug={() => setRol(null)} {...opslag} />
+        <KantoorOmgeving terug={() => ga("")} {...opslag} />
       )}
     </Vertaal>
   );
 }
 
-/* ---------- inloggen: eerst monteur of kantoor, dan je gegevens ---------- */
-function Inloggen({ taal, setTaal, kies }: { taal: Taal; setTaal: (t: Taal) => void; kies: (r: { soort: "monteur"; naam: string } | { soort: "bart" }) => void }) {
-  const { leden } = useTeam();
+/* ---------- inloggen voor monteurs: naam + pincode ---------- */
+function Inloggen({ taal, setTaal }: { taal: Taal; setTaal: (t: Taal) => void }) {
   const [naam, setNaam] = useState("");
   const [pin, setPin] = useState("");
   const [fout, setFout] = useState("");
+  const [bezig, setBezig] = useState(false);
   const L = taal === "pl"
-    ? { titel: "Godziny pracy", monteur: "Jestem monterem", kantoor: "Biuro", naam: "Twoje imię", pin: "Kod PIN", in: "Zaloguj się", terug: "Wstecz", fout: "Imię lub kod PIN jest nieprawidłowy.", welkom: "Zaloguj się imieniem i kodem PIN, który dostałeś od Barta." }
-    : { titel: "Werkbonnen", monteur: "Ik ben monteur", kantoor: "Kantoor", naam: "Je naam", pin: "Pincode", in: "Inloggen", terug: "Terug", fout: "Naam of pincode klopt niet.", welkom: "Log in met je naam en de pincode die je van Bart hebt gekregen." };
+    ? { naam: "Twoje imię", pin: "Kod PIN", in: "Zaloguj się", welkom: "Zaloguj się imieniem i kodem PIN, który dostałeś od Barta." }
+    : { naam: "Je naam", pin: "Pincode", in: "Inloggen", welkom: "Log in met je naam en de pincode die je van Bart hebt gekregen." };
   const veld = "w-full rounded-2xl border border-slate-300 bg-white px-4 py-4 text-lg outline-none focus:border-[#1E5079]";
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
@@ -246,24 +172,21 @@ function Inloggen({ taal, setTaal, kies }: { taal: Taal; setTaal: (t: Taal) => v
         <span className="flex items-center gap-2 text-lg font-bold text-[#1E5079]"><span className="grid size-9 place-items-center rounded-xl bg-[#1E5079] text-white"><HardHat className="size-5" /></span> BartMooi</span>
         <TaalKnop taal={taal} setTaal={setTaal} />
       </div>
-      {(
-        <form
-          className="flex flex-1 flex-col justify-center gap-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const lid = leden.find((l) => l.naam.toLowerCase() === naam.trim().toLowerCase());
-            if (lid && pinVan(lid) === pin) kies({ soort: "monteur", naam: lid.naam });
-            else setFout(L.fout);
-          }}>
-          <h1 className="text-2xl font-bold">{L.in}</h1>
-          <p className="mb-2 text-slate-600">{L.welkom}</p>
-          <input autoFocus autoComplete="username" autoCapitalize="words" value={naam} onChange={(e) => { setNaam(e.target.value); setFout(""); }} placeholder={L.naam} className={veld} />
-          <input inputMode="numeric" autoComplete="current-password" type="password" value={pin} maxLength={4} onChange={(e) => { setPin(e.target.value.replace(/\D/g, "")); setFout(""); }} placeholder={L.pin} className={veld + " tracking-[0.5em]"} />
-          {fout && <p className="text-sm font-semibold text-red-600">{fout}</p>}
-          <button disabled={!naam.trim() || pin.length !== 4} className="mt-2 w-full rounded-2xl bg-[#1E5079] p-4 text-lg font-bold text-white disabled:opacity-40">{L.in}</button>
-          <p className="pt-2 text-center text-xs text-slate-400">Demo: de pincodes staan bij Kantoor → Team.</p>
-        </form>
-      )}
+      <form
+        className="flex flex-1 flex-col justify-center gap-3"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBezig(true);
+          const f = await login(naam.trim(), pin);
+          if (f) { setFout(f); setBezig(false); }
+        }}>
+        <h1 className="text-2xl font-bold">{L.in}</h1>
+        <p className="mb-2 text-slate-600">{L.welkom}</p>
+        <input autoFocus autoComplete="username" autoCapitalize="words" value={naam} onChange={(e) => { setNaam(e.target.value); setFout(""); }} placeholder={L.naam} className={veld} />
+        <input inputMode="numeric" autoComplete="current-password" type="password" value={pin} maxLength={4} onChange={(e) => { setPin(e.target.value.replace(/\D/g, "")); setFout(""); }} placeholder={L.pin} className={veld + " tracking-[0.5em]"} />
+        {fout && <p className="text-sm font-semibold text-red-600">{fout}</p>}
+        <button disabled={bezig || !naam.trim() || pin.length !== 4} className="mt-2 w-full rounded-2xl bg-[#1E5079] p-4 text-lg font-bold text-white disabled:opacity-40">{L.in}</button>
+      </form>
     </main>
   );
 }
@@ -391,8 +314,7 @@ function Monteur({ naam, taal, setTaal, terug, data, bewaar, plan }: { naam: str
 
   return (
     <main className="mx-auto max-w-md space-y-3 p-4 pb-28">
-      <div className="flex items-center justify-between">
-        <button onClick={terug} className="text-sm text-slate-600">← {t.wissel}</button>
+      <div className="flex items-center justify-end">
         <TaalKnop taal={taal} setTaal={setTaal} />
       </div>
       <h1 className="text-2xl font-bold">{naam}</h1>
@@ -480,10 +402,6 @@ function Bart({ terug, data, bewaar }: { terug: () => void } & ReturnType<typeof
 
   return (
     <main className="mx-auto max-w-5xl space-y-4 p-4 md:p-8">
-      <div className="flex items-center justify-between">
-        <button onClick={terug} className="text-sm text-slate-600">← Andere persoon</button>
-        
-      </div>
       <h1 className="text-2xl font-bold">Uren van de monteurs</h1>
       <div className="max-w-sm"><WeekKiezer maandag={maandag} setMaandag={setMaandag} label="Week" taal="nl" /></div>
 
@@ -698,10 +616,34 @@ function PlanVenster({ klant, dag, maandag, plan, zetPlan, sluit }: { klant: str
 
 /* ---------- uitnodigen via WhatsApp ---------- */
 const APP_URL = "https://www.bartmooi.nl/team";
-function pinVan(l: Lid) {
-  if (l.pin) return l.pin;
-  let h = 7; for (const c of l.naam) h = (h * 31 + c.charCodeAt(0)) % 9000;
-  return String(1000 + h);
+function pinVan(l: Lid) { return l.pin ?? ""; }
+
+/** Voorbeeldgegevens om het systeem te laten zien: team, projecten, planning en uren. Alleen op verzoek van Bart. */
+function laadVoorbeeld() {
+  const m = maandagVan(new Date());
+  const plus = (n: number) => { const d = new Date(m); d.setDate(d.getDate() + n); return d; };
+  const t0 = Date.now();
+  VOORBEELD_TEAM.forEach((l, i) => zetDoc("team", l.naam, { ...l, volgorde: t0 + i }));
+  const prijs = [5500, 6000, 9000];
+  const info = ["Kozijnen vervangen: 4 kunststof kozijnen achterkant, oude eruit en afvoeren.", "Rolluiken: 3 elektrische rolluiken aan de voorkant.", "Nieuwbouw: inmeten en plaatsen van 6 aluminium ramen."];
+  const periode = [[-7, 11], [0, 1], [2, 25]];
+  KLANTEN.forEach((k, i) => {
+    zetDoc("projecten", k, { info: info[i], start: isoDag(plus(periode[i][0])), eind: isoDag(plus(periode[i][1])), volgorde: t0 + i });
+    zetDoc("prijzen", k, prijs[i]);
+  });
+  const vorige = plus(-7);
+  const vol = (k: string, u: number) => [0, 1, 2, 3, 4].map((dag) => ({ dag, klant: k, uren: u, notitie: "" }));
+  zetDoc("uren", sleutel("Piotr", vorige), { ingestuurd: true, goedgekeurd: true, regels: vol(KLANTEN[0], 8) });
+  zetDoc("uren", sleutel("Marek", vorige), { ingestuurd: true, goedgekeurd: true, regels: vol(KLANTEN[0], 7.5) });
+  zetDoc("uren", sleutel("Tomasz", vorige), { ingestuurd: true, goedgekeurd: true, regels: vol(KLANTEN[1], 8) });
+  zetDoc("uren", sleutel("Piotr", m), { ingestuurd: false, goedgekeurd: false, regels: [{ dag: 0, klant: KLANTEN[0], uren: 8, notitie: "Oude kozijnen eruit" }] });
+  [0, 1, 2, 3, 4].forEach((d) => {
+    zetDoc("planning", planSleutel("Piotr", m, d), { klant: KLANTEN[0], instructie: d === 0 ? "Oude kozijnen eruit, puin in de container voor de deur." : "Nieuwe kozijnen plaatsen en afkitten." });
+    zetDoc("planning", planSleutel("Marek", m, d), { klant: KLANTEN[0], instructie: "Samen met Piotr." });
+    zetDoc("planning", planSleutel("Tomasz", m, d), { klant: d < 2 ? KLANTEN[1] : KLANTEN[2], instructie: d < 2 ? "Rolluiken ophangen, sleutel bij de buren (nr. 33)." : "Inmeten 6 ramen, foto's maken." });
+  });
+  [["v1", "Piotr", "VCA Basis", "2034-03-12"], ["v2", "Piotr", "Werken op hoogte", "2026-12-15"], ["v3", "Marek", "VCA Basis", "2033-06-01"], ["v4", "Marek", "Glasdrager", "2026-02-10"]]
+    .forEach(([id, monteur, soort, verloopt]) => zetDoc("certs", id, { id, monteur, soort, verloopt, bestand: "", bestandNaam: "" }));
 }
 function whatsappLink(l: Lid) {
   const nr = l.telefoon.replace(/\D/g, "").replace(/^0/, "31");
@@ -726,7 +668,7 @@ function TeamBeheer() {
     <main className="mx-auto max-w-2xl space-y-4 p-4 md:p-8">
       <h1 className="text-2xl font-bold">Team</h1>
       <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
-        {leden.length === 0 && <p className="p-4 text-slate-500">Nog niemand in het team.</p>}
+        {leden.length === 0 && <div className="p-4"><p className="text-slate-500">Nog niemand in het team.</p><button onClick={laadVoorbeeld} className="mt-3 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-[#1E5079]">Voorbeeldgegevens laden</button></div>}
         {leden.map((l) => (
           <div key={l.naam} className="flex items-start gap-3 border-b border-slate-100 p-4 last:border-0">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#1E5079] font-bold text-white">{l.naam[0]}</span>

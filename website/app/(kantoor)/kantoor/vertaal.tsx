@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 /* Kantoor van Bart in het Pools: alle vaste teksten worden vertaald, ingevulde dingen (namen, projecten, opdrachten) blijven zoals ze zijn. */
 const PL: Record<string, string> = {
+  "Voorbeeldgegevens laden": "Wczytaj dane przykładowe",
   "Vul bij het maken een e-mailadres in om de factuur te kunnen versturen.": "Podaj adres e-mail przy tworzeniu, aby móc wysłać fakturę.",
   "Opnieuw versturen": "Wyślij ponownie",
   "Bezig met versturen…": "Wysyłanie…",

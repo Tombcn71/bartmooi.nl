@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useMap, zetDoc } from "./db";
 import { Copy, ExternalLink, FileText, Trash2, Upload } from "lucide-react";
 
 /*
@@ -9,25 +10,11 @@ import { Copy, ExternalLink, FileText, Trash2, Upload } from "lucide-react";
 
 export type Cert = { id: string; monteur: string; soort: string; verloopt: string; bestand: string; bestandNaam: string };
 export const SOORTEN = ["VCA Basis", "VCA VOL", "Werken op hoogte", "Glasdrager", "Hoogwerker", "BHV", "Anders"];
-const SLEUTEL = "bm-certificaten";
 
 export function useCerts() {
-  const [certs, setCerts] = useState<Cert[]>([]);
-  useEffect(() => {
-    try {
-      const s = localStorage.getItem(SLEUTEL);
-      setCerts(s ? JSON.parse(s) : [
-        { id: "v1", monteur: "Piotr", soort: "VCA Basis", verloopt: "2034-03-12", bestand: "", bestandNaam: "" },
-        { id: "v2", monteur: "Piotr", soort: "Werken op hoogte", verloopt: "2026-12-15", bestand: "", bestandNaam: "" },
-        { id: "v3", monteur: "Marek", soort: "VCA Basis", verloopt: "2033-06-01", bestand: "", bestandNaam: "" },
-        { id: "v4", monteur: "Marek", soort: "Glasdrager", verloopt: "2026-02-10", bestand: "", bestandNaam: "" },
-      ]);
-    } catch {}
-  }, []);
-  const zet = (n: Cert[]) => {
-    setCerts(n);
-    try { localStorage.setItem(SLEUTEL, JSON.stringify(n)); } catch {}
-  };
+  const [map, zetMap] = useMap<Cert>("certs");
+  const certs = Object.values(map);
+  const zet = (n: Cert[]) => zetMap(Object.fromEntries(n.map((c) => [c.id, c])));
   return { certs, zet };
 }
 
@@ -112,7 +99,10 @@ export function MijnCertificaten({ naam, pl }: { naam: string; pl: boolean }) {
 export function CertificatenKantoor({ monteurs }: { monteurs: string[] }) {
   const { certs } = useCerts();
   const [gekopieerd, setGekopieerd] = useState(false);
-  const link = typeof window !== "undefined" ? `${window.location.origin}/deel` : "/deel";
+  const [tokens] = useMap<{ token: string }>("deeltoken");
+  const token = tokens["huidig"]?.token;
+  useEffect(() => { if (!token) zetDoc("deeltoken", "huidig", { token: crypto.randomUUID().replace(/-/g, "") }); }, [token]);
+  const link = typeof window !== "undefined" ? `${window.location.origin}/deel?t=${token ?? ""}` : "/deel";
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-4 shadow-sm">
@@ -121,7 +111,7 @@ export function CertificatenKantoor({ monteurs }: { monteurs: string[] }) {
           <p className="truncate text-sm text-slate-600">{link}</p>
         </div>
         <button onClick={() => { navigator.clipboard?.writeText(link); setGekopieerd(true); setTimeout(() => setGekopieerd(false), 2000); }} className="flex items-center gap-1 rounded-xl bg-[#1E5079] px-4 py-2 text-sm font-bold text-white"><Copy className="size-4" /> {gekopieerd ? "Gekopieerd" : "Kopieer link"}</button>
-        <a href="/deel" target="_blank" className="flex items-center gap-1 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold"><ExternalLink className="size-4" /> Bekijk zoals de opdrachtgever</a>
+        <a href={link} target="_blank" className="flex items-center gap-1 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold"><ExternalLink className="size-4" /> Bekijk zoals de opdrachtgever</a>
       </div>
       <CertLijst certs={certs} monteurs={monteurs} />
     </div>

@@ -8,8 +8,11 @@ type Regel = { dag: number; klant: string; uren: number; notitie: string };
 type Week = { regels: Regel[]; ingestuurd: boolean; goedgekeurd: boolean };
 export type Bedrijf = { naam: string; telefoon: string; bedrijf?: string; kvk?: string; btw?: string; iban?: string; tarief?: number };
 
-export type BartGegevens = { bedrijf: string; adres: string; kvk: string; btw: string; iban: string };
-export const BART: BartGegevens = { bedrijf: "BartMooi Kozijnen", adres: "Den Haag", kvk: "12345678", btw: "NL001234567B01", iban: "" };
+export type BartGegevens = { bedrijf: string; adres: string; kvk: string; btw: string; iban: string; telefoon: string; email: string };
+// De gegevens van BartMooi B.V. zoals op de website en in de offertes. Het btw-nummer en IBAN vult Bart zelf in.
+export const BART: BartGegevens = { bedrijf: "BartMooi B.V.", adres: "Burgemeester Hovylaan 157, 2552 XB Den Haag", kvk: "98506560", btw: "", iban: "", telefoon: "06 14 11 23 24", email: "info@bartmooi.nl" };
+const LOGO = "https://offerte.bartmooi.nl/bartmooi-logo-1.png";
+const regels = (...r: (string | false | undefined)[]) => r.filter(Boolean).join("<br>");
 /** Barts eigen bedrijfsgegevens: staan op alle facturen. Bart vult ze zelf in; ze staan in de database. */
 export function useBartGegevens() {
   const [map] = useMap<BartGegevens>("instellingen");
@@ -71,9 +74,9 @@ function factuurHtml(f: Factuur) {
   h1{color:#1E5079;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{padding:8px 4px;border-bottom:1px solid #e2e8f0;text-align:left}.r{text-align:right}
   .kop{display:flex;justify-content:space-between;gap:24px;margin-top:24px}.tot td{font-weight:700;border:0}.mute{color:#64748b}
   </style></head><body>
-  <h1>Factuur</h1><div class="mute">Nummer ${f.nummer} · week ${f.week} ${f.maandag.getFullYear()}</div>
+  <img src="${LOGO}" alt="BartMooi" style="height:42px;margin-bottom:12px"><h1>Factuur</h1><div class="mute">Nummer ${f.nummer} · week ${f.week} ${f.maandag.getFullYear()}</div>
   <div class="kop"><div><b>Van</b><br>${l?.bedrijf || f.naam}<br>KvK ${l?.kvk || "-"}<br>Btw ${l?.btw || "-"}<br>IBAN ${l?.iban || "-"}</div>
-  <div><b>Aan</b><br>${BART.bedrijf}<br>${BART.adres}<br>KvK ${BART.kvk}<br>Btw ${BART.btw}</div></div>
+  <div><b>Aan</b><br>${BART.bedrijf}<br>${BART.adres}${BART.kvk ? `<br>KvK ${BART.kvk}` : ""}${BART.btw ? `<br>Btw ${BART.btw}` : ""}${BART.telefoon ? `<br>${BART.telefoon}` : ""}${BART.email ? `<br>${BART.email}` : ""}</div></div>
   <table><tr><th>Dag</th><th>Project</th><th class="r">Uren</th><th class="r">Bedrag</th></tr>${f.regels.map(rij).join("")}
   <tr class="tot"><td></td><td>Totaal (${eur(f.tarief)} per uur)</td><td class="r">${uurTekst(f.uren)}</td><td class="r">${eur(f.totaal)}</td></tr></table>
   <p class="mute">Gemaakt uit de door ${BART.bedrijf} goedgekeurde uren. Graag betalen binnen 14 dagen op ${l?.iban || "het bekende rekeningnummer"} o.v.v. ${f.nummer}.</p>
@@ -136,8 +139,8 @@ function klantFactuurHtml(f: KlantFactuur) {
   h1{color:#1E5079;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{padding:8px 4px;border-bottom:1px solid #e2e8f0;text-align:left}.r{text-align:right}
   .kop{display:flex;justify-content:space-between;gap:24px;margin-top:24px}.mute{color:#64748b}.tot td{font-weight:700;border:0}
   </style></head><body>
-  <h1>Factuur</h1><div class="mute">Nummer ${f.nummer} · ${datumLang(f.datum)}</div>
-  <div class="kop"><div><b>Van</b><br>${BART.bedrijf}<br>${BART.adres}<br>KvK ${BART.kvk}<br>Btw ${BART.btw}</div>
+  <img src="${LOGO}" alt="BartMooi" style="height:42px;margin-bottom:12px"><h1>Factuur</h1><div class="mute">Nummer ${f.nummer} · ${datumLang(f.datum)}</div>
+  <div class="kop"><div><b>Van</b><br>${BART.bedrijf}<br>${BART.adres}${BART.kvk ? `<br>KvK ${BART.kvk}` : ""}${BART.btw ? `<br>Btw ${BART.btw}` : ""}${BART.telefoon ? `<br>${BART.telefoon}` : ""}${BART.email ? `<br>${BART.email}` : ""}</div>
   <div><b>Aan</b><br>${klant}<br>${adres.join(", ")}${f.email ? `<br>${f.email}` : ""}</div></div>
   <table><tr><th>Omschrijving</th><th class="r">Bedrag</th></tr>
   <tr><td>${f.omschrijving || "Werkzaamheden"}<br><span class="mute">${f.project}</span></td><td class="r">${eur(f.excl)}</td></tr>
@@ -228,7 +231,7 @@ function KlantFactuurVenster({ f, zetStatus, sluit }: { f: KlantFactuur; zetStat
 function BartForm() {
   const [g, zet] = useBartGegevens();
   const [open, setOpen] = useState(false);
-  const velden: [keyof BartGegevens, string][] = [["bedrijf", "Bedrijfsnaam"], ["adres", "Adres en plaats"], ["kvk", "KvK-nummer"], ["btw", "Btw-nummer"], ["iban", "IBAN"]];
+  const velden: [keyof BartGegevens, string][] = [["bedrijf", "Bedrijfsnaam"], ["adres", "Adres en plaats"], ["kvk", "KvK-nummer"], ["btw", "Btw-nummer (nog invullen)"], ["iban", "IBAN (nog invullen)"], ["telefoon", "Telefoon"], ["email", "E-mail"]];
   return (
     <div className="rounded-2xl bg-white p-4 shadow-sm">
       <button onClick={() => setOpen(!open)} className="flex w-full items-center justify-between text-left font-bold">Jouw bedrijfsgegevens op de facturen<span className="text-sm font-semibold text-[#1E5079] underline">{open ? "Klaar" : "Aanpassen"}</span></button>

@@ -748,11 +748,11 @@ function TeamBeheer() {
             </span>
             {weg === l.naam ? (
               <span className="flex gap-2">
-                <button onClick={() => { zetTeam(leden.filter((x) => x.naam !== l.naam)); setWeg(null); }} className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-bold text-white">Ja, weghalen</button>
+                <button onClick={() => { zetTeam(leden.filter((x) => x.naam !== l.naam)); setWeg(null); }} className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-bold text-white">Ja, verwijderen</button>
                 <button onClick={() => setWeg(null)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">Nee</button>
               </span>
             ) : (
-              <button onClick={() => setWeg(l.naam)} className="text-sm font-semibold text-red-600">Weghalen</button>
+              <button onClick={() => setWeg(l.naam)} className="text-sm font-semibold text-red-600">Verwijderen</button>
             )}
           </div>
         ))}
@@ -816,11 +816,11 @@ function ProjectBeheer() {
                 )}</div>
               {weg === p ? (
                 <span className="flex gap-2">
-                  <button onClick={() => { zetProjecten(projecten.filter((x) => x !== p)); setWeg(null); }} className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-bold text-white">Ja, weghalen</button>
+                  <button onClick={() => { zetProjecten(projecten.filter((x) => x !== p)); setWeg(null); }} className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-bold text-white">Ja, verwijderen</button>
                   <button onClick={() => setWeg(null)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">Nee</button>
                 </span>
               ) : (
-                <button onClick={() => setWeg(p)} className="text-sm font-semibold text-red-600">Weghalen</button>
+                <button onClick={() => setWeg(p)} className="text-sm font-semibold text-red-600">Verwijderen</button>
               )}
             </div>
           );

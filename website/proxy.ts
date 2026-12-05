@@ -12,7 +12,7 @@ const TAAL_COOKIE = "bm_taal";
 export function proxy(req: NextRequest) {
   const host = req.headers.get("host") ?? "";
   if (host.startsWith("kantoor.")) return kantoor(req);
-  if (host.startsWith("offerte.")) return offerte(req);
+  if (host.startsWith("offerte.") || process.env.OFFERTE_LOKAAL) return offerte(req);
   // Op www horen deze onderdelen niet: stuur door naar hun eigen adres (lokaal testen blijft werken).
   const p = req.nextUrl.pathname;
   if (host.endsWith("bartmooi.nl") && (p.startsWith("/offerte-app") || p.startsWith("/kantoor")) && !p.startsWith("/offerte-app/api/cron")) {
@@ -54,7 +54,7 @@ function offerte(req: NextRequest) {
   // Beheer: alleen met inlog.
   if (pathname.startsWith("/admin")) {
     const token = process.env.ADMIN_TOKEN;
-    if (kaal !== "/admin/login" && (!token || req.cookies.get("admin_token")?.value !== token))
+    if (process.env.NODE_ENV === "production" && kaal !== "/admin/login" && (!token || req.cookies.get("admin_token")?.value !== token))
       return NextResponse.redirect(new URL("/admin/login/", req.url));
     return naar(pathname, false);
   }

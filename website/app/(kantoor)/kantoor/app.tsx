@@ -37,7 +37,7 @@ const KLANTEN = ["Familie de Vries, Laan van Meerdervoort 12", "Familie Jansen, 
 
 /* ---------- projecten: Bart stelt zelf in waar gewerkt wordt ---------- */
 type Periode = { start: string; eind: string };
-type Proj = { info?: string; start?: string; eind?: string; volgorde?: number };
+type Proj = { info?: string; start?: string; eind?: string; email?: string; volgorde?: number };
 function isoDag(d: Date) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 function datumNL(iso: string) { return iso ? new Date(iso + "T12:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short" }) : ""; }
 function periodeTekst(p?: Periode) { if (!p || (!p.start && !p.eind)) return ""; return `${datumNL(p.start) || "?"} – ${datumNL(p.eind) || "?"}`; }
@@ -49,7 +49,11 @@ function useProjecten() {
   const zetProjecten = (p: string[]) => zetMap(Object.fromEntries(p.map((k, i) => [k, map[k] ?? { volgorde: Date.now() + i }])));
   const zetInfo = (i: Record<string, string>) => zetMap(Object.fromEntries(projecten.map((k) => [k, { ...map[k], info: i[k] ?? "" }])));
   const zetPeriode = (i: Record<string, Periode>) => zetMap(Object.fromEntries(projecten.map((k) => [k, { ...map[k], start: i[k]?.start ?? "", eind: i[k]?.eind ?? "" }])));
-  return { projecten, zetProjecten, info, zetInfo, periode, zetPeriode };
+  const emails = Object.fromEntries(projecten.map((k) => [k, map[k].email ?? ""]));
+  const zetEmail = (k: string, email: string) => zetDoc("projecten", k, { ...map[k], email });
+  /** Nieuw project in één keer opslaan, met alles erbij. */
+  const nieuwProject = (k: string, p: Proj) => zetDoc("projecten", k, { ...p, volgorde: Date.now() });
+  return { projecten, zetProjecten, info, zetInfo, periode, zetPeriode, emails, zetEmail, nieuwProject };
 }
 
 const T = {
@@ -723,8 +727,9 @@ function TeamBeheer() {
 
 /* ---------- Bart: zijn projecten instellen ---------- */
 function ProjectBeheer() {
-  const { projecten, zetProjecten, info, zetInfo, periode, zetPeriode } = useProjecten();
+  const { projecten, zetProjecten, info, zetInfo, periode, zetPeriode, emails, zetEmail, nieuwProject } = useProjecten();
   const [prijs, zetPrijs] = useProjectPrijs();
+  const [nieuwEmail, setNieuwEmail] = useState("");
   const [nieuwPrijs, setNieuwPrijs] = useState("");
   const [start, setStart] = useState("");
   const [eind, setEind] = useState("");
@@ -751,6 +756,7 @@ function ProjectBeheer() {
                   <input type="date" value={periode[p]?.eind ?? ""} onChange={(e) => zetPeriode({ ...periode, [p]: { start: periode[p]?.start ?? "", eind: e.target.value } })} className="rounded-lg border border-slate-300 px-2 py-1" />
                   <span className="ml-auto inline-flex items-center gap-1 font-semibold">€<input inputMode="numeric" value={prijs[p] || ""} placeholder="Prijs" onChange={(e) => zetPrijs({ ...prijs, [p]: parseInt(e.target.value.replace(/\D/g, "") || "0", 10) })} className="w-28 rounded-lg border border-slate-300 px-2 py-1 text-right" /></span>
                 </div>
+                <input type="email" defaultValue={emails[p] ?? ""} key={emails[p] ?? ""} onBlur={(e) => e.target.value.trim() !== (emails[p] ?? "") && zetEmail(p, e.target.value.trim())} placeholder="E-mail opdrachtgever (voor de factuur)" className="mt-2 w-full rounded-lg border border-slate-300 px-2 py-1 text-sm" />
                 {bewerk === p ? (
                   <textarea autoFocus defaultValue={info[p] ?? ""} rows={3} onBlur={(e) => { zetInfo({ ...info, [p]: e.target.value.trim() }); setBewerk(null); }} className="mt-2 w-full rounded-xl border border-slate-300 p-2 text-sm" />
                 ) : (
@@ -774,17 +780,16 @@ function ProjectBeheer() {
           e.preventDefault();
           const n = `${klant.trim()}, ${adres.trim()}`;
           if (!klant.trim() || !adres.trim() || projecten.includes(n)) return;
-          zetProjecten([...projecten, n]);
-          if (wat.trim()) zetInfo({ ...info, [n]: wat.trim() });
-          if (start || eind) zetPeriode({ ...periode, [n]: { start, eind } });
-          if (nieuwPrijs) zetPrijs({ ...prijs, [n]: parseInt(nieuwPrijs, 10) });
-          setKlant(""); setAdres(""); setWat(""); setStart(""); setEind(""); setNieuwPrijs("");
+          nieuwProject(n, { info: wat.trim(), start, eind, email: nieuwEmail.trim() });
+          if (nieuwPrijs) zetDoc("prijzen", n, parseInt(nieuwPrijs, 10));
+          setKlant(""); setAdres(""); setWat(""); setStart(""); setEind(""); setNieuwPrijs(""); setNieuwEmail("");
         }}>
         <p className="font-bold">Project toevoegen</p>
         <div className="grid gap-2 sm:grid-cols-2">
           <input value={klant} onChange={(e) => setKlant(e.target.value)} placeholder="Klant, bijv. Familie Bakker" className={veld} />
           <input value={adres} onChange={(e) => setAdres(e.target.value)} placeholder="Adres, bijv. Kerkstraat 5" className={veld} />
         </div>
+        <input type="email" value={nieuwEmail} onChange={(e) => setNieuwEmail(e.target.value)} placeholder="E-mail van de opdrachtgever (voor de factuur)" className={veld} />
         <textarea value={wat} onChange={(e) => setWat(e.target.value)} rows={3} placeholder="Wat voor project en wat moet er gebeuren? Bijv. 4 kunststof kozijnen vervangen achterkant." className={veld} />
         <div className="grid grid-cols-2 gap-2">
           <label className="text-sm font-semibold">Begindatum<input type="date" value={start} onChange={(e) => setStart(e.target.value)} className={veld + " mt-1"} /></label>

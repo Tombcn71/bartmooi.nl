@@ -156,8 +156,8 @@ function openKlantPdf(f: KlantFactuur) {
   w.document.close();
 }
 
-function MaakKlantFactuur({ project, prijs, lijst, opslaan, sluit }: { project: string; prijs: number; lijst: KlantFactuur[]; opslaan: (f: KlantFactuur) => void; sluit: () => void }) {
-  const [email, setEmail] = useState("");
+function MaakKlantFactuur({ project, prijs, lijst, opslaan, sluit, emailBegin }: { emailBegin?: string; project: string; prijs: number; lijst: KlantFactuur[]; opslaan: (f: KlantFactuur) => void; sluit: () => void }) {
+  const [email, setEmail] = useState(emailBegin ?? "");
   const [omschrijving, setOmschrijving] = useState("");
   const btw = Math.round(prijs * BTW_PERCENTAGE) / 100;
   const veld = "mt-1 w-full rounded-xl border border-slate-300 p-3 text-base font-normal";
@@ -280,6 +280,7 @@ export function FacturenKantoor({ data, leden, projecten }: { data: Record<strin
   const [deel, setDeel] = useState<"alle" | "in" | "project">("alle");
   const [open, setOpen] = useState<Factuur | null>(null);
   const [kf, zetKf] = useKlantFacturen();
+  const [projectDocs] = useMap<{ email?: string }>("projecten");
   const [maakVoor, setMaakVoor] = useState<string | null>(null);
   const [openKf, setOpenKf] = useState<string | null>(null);
   const [zoek, setZoek] = useState("");
@@ -406,7 +407,7 @@ export function FacturenKantoor({ data, leden, projecten }: { data: Record<strin
         </div>
       )}
       {open && <FactuurVenster f={open} sluit={() => setOpen(null)} />}
-      {maakVoor && <MaakKlantFactuur project={maakVoor} prijs={klant[maakVoor] ?? 0} lijst={kf} opslaan={(f) => { zetKf([...kf, f]); setMaakVoor(null); setOpenKf(f.id); }} sluit={() => setMaakVoor(null)} />}
+      {maakVoor && <MaakKlantFactuur emailBegin={projectDocs[maakVoor]?.email ?? ""} project={maakVoor} prijs={klant[maakVoor] ?? 0} lijst={kf} opslaan={(f) => { zetKf([...kf, f]); setMaakVoor(null); setOpenKf(f.id); }} sluit={() => setMaakVoor(null)} />}
       {openKf && kf.find((f) => f.id === openKf) && <KlantFactuurVenster f={kf.find((f) => f.id === openKf)!} zetStatus={(st) => zetKf(kf.map((f) => (f.id === openKf ? { ...f, status: st } : f)))} sluit={() => setOpenKf(null)} />}
     </main>
   );

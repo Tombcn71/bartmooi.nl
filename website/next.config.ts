@@ -35,6 +35,10 @@ const nextConfig: NextConfig = {
     ];
   },
   // Oude WordPress-adressen blijven werken (en houden hun plek in Google).
+  // De monteurs loggen in via bartmooi.nl/team: de adresbalk blijft zo, de kantoor-app staat eronder.
+  async rewrites() {
+    return { beforeFiles: [{ source: "/team", destination: "/kantoor" }] };
+  },
   async redirects() {
     return [
       { source: "/sitemap_index.xml", destination: "/sitemap.xml", permanent: true },
@@ -47,9 +51,6 @@ const nextConfig: NextConfig = {
       { source: "/author/:path*", destination: "/over-ons/", permanent: true },
       { source: "/feed", destination: "/feed.xml", permanent: true },
       { source: "/feed/", destination: "/feed.xml", permanent: true },
-      // De monteurs loggen in via bartmooi.nl/team (de kantoor-app).
-      { source: "/team", destination: "https://kantoor.bartmooi.nl/", permanent: false },
-      { source: "/team/", destination: "https://kantoor.bartmooi.nl/", permanent: false },
     ];
   },
 };

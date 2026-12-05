@@ -1,13 +1,22 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Check, FileText, Printer, X } from "lucide-react";
+import { Check, FileText, Printer, Send, X } from "lucide-react";
 
 /* ---------- ZZP-facturen: de app maakt ze zelf uit de goedgekeurde uren ---------- */
 type Regel = { dag: number; klant: string; uren: number; notitie: string };
 type Week = { regels: Regel[]; ingestuurd: boolean; goedgekeurd: boolean };
 export type Bedrijf = { naam: string; telefoon: string; bedrijf?: string; kvk?: string; btw?: string; iban?: string; tarief?: number };
 
-export const BART = { bedrijf: "BartMooi Kozijnen", adres: "Den Haag", kvk: "12345678", btw: "NL001234567B01" };
+export type BartGegevens = { bedrijf: string; adres: string; kvk: string; btw: string; iban: string };
+export const BART: BartGegevens = { bedrijf: "BartMooi Kozijnen", adres: "Den Haag", kvk: "12345678", btw: "NL001234567B01", iban: "" };
+const BART_SLEUTEL = "bm-bart-gegevens";
+/** Barts eigen bedrijfsgegevens: staan op alle facturen. Bart vult ze zelf in. */
+export function useBartGegevens() {
+  const [g, setG] = useState<BartGegevens>(BART);
+  useEffect(() => { try { const s = localStorage.getItem(BART_SLEUTEL); if (s) { Object.assign(BART, JSON.parse(s)); setG({ ...BART }); } } catch {} }, []);
+  const zet = (n: BartGegevens) => { Object.assign(BART, n); setG({ ...n }); try { localStorage.setItem(BART_SLEUTEL, JSON.stringify(n)); } catch {} };
+  return [g, zet] as const;
+}
 export const STANDAARD_TARIEF = 45;
 
 export type Factuur = {
@@ -74,7 +83,6 @@ function factuurHtml(f: Factuur) {
   <div><b>Aan</b><br>${BART.bedrijf}<br>${BART.adres}<br>KvK ${BART.kvk}<br>Btw ${BART.btw}</div></div>
   <table><tr><th>Dag</th><th>Project</th><th class="r">Uren</th><th class="r">Bedrag</th></tr>${f.regels.map(rij).join("")}
   <tr class="tot"><td></td><td>Totaal (${eur(f.tarief)} per uur)</td><td class="r">${uurTekst(f.uren)}</td><td class="r">${eur(f.totaal)}</td></tr></table>
-  <p><b>Btw verlegd</b> — artikel 12 lid 5 Wet OB (onderaanneming).</p>
   <p class="mute">Gemaakt uit de door ${BART.bedrijf} goedgekeurde uren. Graag betalen binnen 14 dagen op ${l?.iban || "het bekende rekeningnummer"} o.v.v. ${f.nummer}.</p>
   <script>onload=()=>print()</script></body></html>`;
 }
@@ -99,7 +107,6 @@ function FactuurVenster({ f, sluit, pl }: { f: Factuur; sluit: () => void; pl?: 
           ))}
           <div className="flex justify-between py-2 font-bold"><span>{pl ? "Razem" : "Totaal"} ({eur(f.tarief)}/u)</span><span>{eur(f.totaal)}</span></div>
         </div>
-        <p className="text-xs text-slate-500">Btw verlegd (onderaanneming).</p>
         <button onClick={() => openPdf(f)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1E5079] p-3 font-bold text-white"><Printer className="size-4" /> {pl ? "Pobierz PDF" : "Download als PDF"}</button>
       </div>
     </div>
@@ -138,7 +145,7 @@ function klantFactuurHtml(f: KlantFactuur) {
   <tr><td>${f.omschrijving || "Werkzaamheden"}<br><span class="mute">${f.project}</span></td><td class="r">${eur(f.excl)}</td></tr>
   <tr><td class="r">Btw ${BTW_PERCENTAGE}%</td><td class="r">${eur(f.btw)}</td></tr>
   <tr class="tot"><td class="r">Totaal</td><td class="r">${eur(f.totaal)}</td></tr></table>
-  <p class="mute">Graag betalen binnen 14 dagen o.v.v. ${f.nummer}.</p>
+  <p class="mute">Graag betalen binnen 14 dagen${BART.iban ? ` op ${BART.iban}` : ""} o.v.v. ${f.nummer}.</p>
   <script>onload=()=>print()</script></body></html>`;
 }
 function openKlantPdf(f: KlantFactuur) {
@@ -176,6 +183,21 @@ function MaakKlantFactuur({ project, prijs, lijst, opslaan, sluit }: { project: 
 }
 
 function KlantFactuurVenster({ f, zetStatus, sluit }: { f: KlantFactuur; zetStatus: (s: KlantFactuur["status"]) => void; sluit: () => void }) {
+  const [bezig, setBezig] = useState(false);
+  const [melding, setMelding] = useState<{ ok: boolean; tekst: string } | null>(null);
+  async function verstuur() {
+    setBezig(true); setMelding(null);
+    try {
+      const r = await fetch("/api/kantoor/factuur/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...f, bart: BART }) });
+      const j = (await r.json().catch(() => ({}))) as { fout?: string };
+      if (!r.ok) throw new Error(j.fout || "Versturen mislukt.");
+      setMelding({ ok: true, tekst: `Verstuurd naar ${f.email}.` });
+      if (f.status === "concept") zetStatus("verstuurd");
+    } catch (e) {
+      setMelding({ ok: false, tekst: e instanceof Error ? e.message : "Versturen mislukt." });
+    }
+    setBezig(false);
+  }
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 sm:items-center" onClick={sluit}>
       <div className="w-full max-w-md space-y-3 rounded-2xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
@@ -195,8 +217,30 @@ function KlantFactuurVenster({ f, zetStatus, sluit }: { f: KlantFactuur; zetStat
             <button key={s} onClick={() => zetStatus(s)} className={`flex-1 rounded-lg px-2 py-2 text-sm font-bold ${f.status === s ? STATUS_KLEUR[s] + " ring-2 ring-[#1E5079]/40" : "border border-slate-300 text-slate-600"}`}>{STATUS_NAAM[s]}</button>
           ))}
         </div>
-        <button onClick={() => openKlantPdf(f)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1E5079] p-3 font-bold text-white"><Printer className="size-4" /> Download als PDF</button>
+        {f.email
+          ? <button disabled={bezig} onClick={verstuur} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1E5079] p-3 font-bold text-white disabled:opacity-50"><Send className="size-4" /> {bezig ? "Bezig met versturen…" : f.status === "concept" ? `Versturen naar ${f.email}` : "Opnieuw versturen"}</button>
+          : <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Vul bij het maken een e-mailadres in om de factuur te kunnen versturen.</p>}
+        {melding && <p className={`text-sm font-semibold ${melding.ok ? "text-green-700" : "text-red-600"}`}>{melding.tekst}</p>}
+        <button onClick={() => openKlantPdf(f)} className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 p-3 font-bold text-slate-700"><Printer className="size-4" /> Download als PDF</button>
       </div>
+    </div>
+  );
+}
+
+function BartForm() {
+  const [g, zet] = useBartGegevens();
+  const [open, setOpen] = useState(false);
+  const velden: [keyof BartGegevens, string][] = [["bedrijf", "Bedrijfsnaam"], ["adres", "Adres en plaats"], ["kvk", "KvK-nummer"], ["btw", "Btw-nummer"], ["iban", "IBAN"]];
+  return (
+    <div className="rounded-2xl bg-white p-4 shadow-sm">
+      <button onClick={() => setOpen(!open)} className="flex w-full items-center justify-between text-left font-bold">Jouw bedrijfsgegevens op de facturen<span className="text-sm font-semibold text-[#1E5079] underline">{open ? "Klaar" : "Aanpassen"}</span></button>
+      {open && (
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          {velden.map(([k, naam]) => (
+            <label key={k} className="text-xs font-semibold text-slate-600">{naam}<input defaultValue={g[k]} onBlur={(e) => zet({ ...g, [k]: e.target.value.trim() })} className="mt-1 w-full rounded-xl border border-slate-300 p-3 text-base font-normal text-slate-900" /></label>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -322,6 +366,7 @@ export function FacturenKantoor({ data, leden, projecten }: { data: Record<strin
       )}
       {deel === "project" && (
         <div className="space-y-3">
+        <BartForm />
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-2xl bg-white p-4 shadow-sm"><p className="text-sm text-slate-500">Factureer je aan opdrachtgevers</p><p className="text-2xl font-bold text-[#1E5079]">{eur(perProject.reduce((s, x) => s + (klant[x.p] ?? 0), 0))}</p></div>
           <div className="rounded-2xl bg-white p-4 shadow-sm"><p className="text-sm text-slate-500">Kost je aan monteurs</p><p className="text-2xl font-bold">{eur(perProject.reduce((s, x) => s + x.kosten, 0))}</p></div>

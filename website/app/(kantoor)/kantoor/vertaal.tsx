@@ -3,6 +3,12 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 /* Kantoor van Bart in het Pools: alle vaste teksten worden vertaald, ingevulde dingen (namen, projecten, opdrachten) blijven zoals ze zijn. */
 const PL: Record<string, string> = {
+  "Vul bij het maken een e-mailadres in om de factuur te kunnen versturen.": "Podaj adres e-mail przy tworzeniu, aby móc wysłać fakturę.",
+  "Opnieuw versturen": "Wyślij ponownie",
+  "Bezig met versturen…": "Wysyłanie…",
+  "Adres en plaats": "Adres i miejscowość",
+  "Aanpassen": "Edytuj",
+  "Jouw bedrijfsgegevens op de facturen": "Dane Twojej firmy na fakturach",
   "Alle facturen": "Wszystkie faktury",
   "Alle statussen": "Wszystkie statusy",
   "Open": "Otwarte",
@@ -133,6 +139,8 @@ const REGELS: [RegExp, (...m: string[]) => string][] = [
   [/^(\d+) dagen? over einddatum$/, (_, a) => `${a} ${dagen(a)} po terminie`],
   [/^kosten straks (\d+)% van de prijs$/, (_, a) => `koszty wyniosą ${a}% ceny`],
   [/^Staat al bij (.+)$/, (_, a) => `Już jest u: ${a}`],
+  [/^Versturen naar (.+)$/, (_, a) => `Wyślij do ${a}`],
+  [/^Verstuurd naar (.+)\.$/, (_, a) => `Wysłano do ${a}.`],
   [/^Factuur (.+)$/, (_, a) => `Faktura ${a}`],
   [/^Btw (\d+)%$/, (_, a) => `VAT ${a}%`],
   [/^(.+) · aan opdrachtgever$/, (_, a) => `${a} · dla zleceniodawcy`],

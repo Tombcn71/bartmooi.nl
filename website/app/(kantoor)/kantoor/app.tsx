@@ -576,14 +576,14 @@ function Planbord({ plan, zetPlan, data }: ReturnType<typeof usePlanning> & { da
         <table className="w-full min-w-[760px] table-fixed text-sm">
           <thead>
             <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
-              <th className="w-44 p-3">Project</th>
+              <th className="w-36 p-2 md:w-44 md:p-3">Project</th>
               {dagen.map((d, i) => { const dt = new Date(maandag); dt.setDate(dt.getDate() + i); return <th key={d} className={`p-3 ${ditIsDezeWeek && i === vandaag ? "text-[#1E5079]" : ""}`}>{d} {dt.getDate()}</th>; })}
             </tr>
           </thead>
           <tbody>
             {projecten.map((klant) => (
               <tr key={klant} className="border-b border-slate-100 last:border-0">
-                <td className="p-3 align-top"><span className="block text-xs font-semibold leading-tight md:text-sm">{kort(klant).split(", ")[0]}</span>{kort(klant).includes(", ") && <span className="block text-xs leading-tight text-slate-500">{kort(klant).split(", ").slice(1).join(", ")}</span>}<span className="text-xs text-slate-500">{klant.split(", ")[0]}</span>{periodeTekst(periode[klant]) && <span className="mt-1 block text-xs font-semibold text-[#1E5079]">{periodeTekst(periode[klant])}</span>}{signaal[klant] && signaal[klant].kleur !== "geen" && <span className={`mt-1 flex items-start gap-1.5 text-xs font-medium ${{ groen: "text-green-700", oranje: "text-amber-700", rood: "text-red-600" }[signaal[klant].kleur as "groen"]}`}><span title={signaal[klant].reden} className={`mt-1 size-3 shrink-0 rounded-full md:size-2 ${{ groen: "bg-green-500", oranje: "bg-amber-500", rood: "bg-red-500" }[signaal[klant].kleur as "groen"]}`} /><span className="hidden md:inline">{signaal[klant].reden}</span></span>}</td>
+                <td className="p-2 align-top leading-tight md:p-3"><span className="block text-xs font-semibold leading-tight md:text-sm">{kort(klant).split(", ")[0]}</span>{kort(klant).includes(", ") && <span className="block text-xs leading-tight text-slate-500">{kort(klant).split(", ").slice(1).join(", ")}</span>}<span className="block text-xs leading-tight text-slate-500">{klant.split(", ")[0]}</span>{periodeTekst(periode[klant]) && <span className="mt-0.5 block text-xs font-semibold leading-tight text-[#1E5079]">{periodeTekst(periode[klant])}</span>}{signaal[klant] && signaal[klant].kleur !== "geen" && <span className={`mt-0.5 flex items-start gap-1.5 text-xs font-medium ${{ groen: "text-green-700", oranje: "text-amber-700", rood: "text-red-600" }[signaal[klant].kleur as "groen"]}`}><span title={signaal[klant].reden} className={`mt-1 size-3 shrink-0 rounded-full md:size-2 ${{ groen: "bg-green-500", oranje: "bg-amber-500", rood: "bg-red-500" }[signaal[klant].kleur as "groen"]}`} /><span className="hidden md:inline">{signaal[klant].reden}</span></span>}</td>
                 {dagen.map((_, d) => {
                   const wie = team.filter((m) => plan[planSleutel(m, maandag, d)]?.klant === klant);
                   const dagIso = (() => { const x = new Date(maandag); x.setDate(x.getDate() + d); return isoDag(x); })();

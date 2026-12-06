@@ -7,7 +7,7 @@ import { Vertaal } from "./vertaal";
 import { FeedbackKnop } from "./feedback";
 import { Schil, type NavItem } from "./schil";
 import { FacturenKantoor, MijnFacturen, STANDAARD_TARIEF, maakFacturen, useBetaald, useProjectPrijs } from "./facturen";
-import { BarChart3, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, FolderKanban, HardHat, MapPin, Receipt, ShieldCheck, Users, X, Plus, Send, UserCog } from "lucide-react";
+import { BarChart3, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, FolderKanban, HardHat, MapPin, Receipt, ShieldCheck, Users, X, Plus, Send, UserCog } from "lucide-react";
 
 /*
  * Voorbeeld van de werkbonnen-app voor BartMooi: twee schermen.
@@ -538,6 +538,8 @@ function Planbord({ plan, zetPlan, data }: ReturnType<typeof usePlanning> & { da
   const projecten = alleenAandacht ? aandacht : alleProjecten;
   const [maandag, setMaandag] = useState(() => maandagVan(new Date()));
   const [open, setOpen] = useState<null | { klant: string; dag: number }>(null);
+  // Op de telefoon staat de opdracht ingeklapt; het pijltje klapt hem uit.
+  const [uit, setUit] = useState<Record<string, boolean>>({});
   const dagen = ["Ma", "Di", "Wo", "Do", "Vr", "Za"];
   const vandaag = (new Date().getDay() + 6) % 7;
   const ditIsDezeWeek = maandagVan(new Date()).getTime() === maandag.getTime();
@@ -593,7 +595,12 @@ function Planbord({ plan, zetPlan, data }: ReturnType<typeof usePlanning> & { da
                       <button onClick={() => setOpen({ klant, dag: d })} className={`min-h-14 w-full rounded-lg p-1.5 text-left text-xs ${wie.length ? "bg-blue-50 hover:bg-blue-100" : "text-slate-300 hover:bg-slate-50"}`}>
                         {wie.length ? (
                           <>
-                            {opdracht && <span className="mb-1.5 line-clamp-3 block font-medium text-slate-800">{opdracht}</span>}
+                            {opdracht && (
+                              <>
+                                <span role="button" aria-label="Opdracht tonen" onClick={(e) => { e.stopPropagation(); setUit({ ...uit, [klant + d]: !uit[klant + d] }); }} className="mb-1 grid size-6 place-items-center rounded-full bg-white/70 text-[#1E5079] md:hidden"><ChevronDown className={`size-4 transition-transform ${uit[klant + d] ? "rotate-180" : ""}`} /></span>
+                                <span className={`mb-1.5 line-clamp-3 font-medium text-slate-800 md:block ${uit[klant + d] ? "block" : "hidden"}`}>{opdracht}</span>
+                              </>
+                            )}
                             <span className="flex flex-wrap gap-1">{wie.map((m) => <span key={m} className="rounded-full border border-[#1E5079]/40 px-2 py-0.5 text-[11px] font-semibold text-[#1E5079]">{m}</span>)}</span>
                           </>
                         ) : "+"}

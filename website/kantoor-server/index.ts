@@ -39,10 +39,11 @@ export async function wisSessie() {
 }
 
 export type Sessie = { rol: "bart" } | { rol: "monteur"; naam: string } | null;
-export async function sessie(): Promise<Sessie> {
+/** `alsMonteur`: voor bartmooi.nl/team. Dan telt Barts inlog niet mee, ook niet als die in deze browser nog onthouden is. */
+export async function sessie(alsMonteur = false): Promise<Sessie> {
   const c = await cookies();
   const admin = process.env.ADMIN_TOKEN;
-  if (admin && c.get("admin_token")?.value === admin) return { rol: "bart" };
+  if (!alsMonteur && admin && c.get("admin_token")?.value === admin) return { rol: "bart" };
   const v = c.get(COOKIE)?.value;
   if (!v) return null;
   const [n, exp, sig] = v.split(".");

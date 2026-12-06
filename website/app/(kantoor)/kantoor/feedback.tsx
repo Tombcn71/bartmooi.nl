@@ -24,7 +24,7 @@ export function FeedbackKnop({ pl }: { pl: boolean }) {
     if (!bericht.trim()) return;
     setBezig(true); setFout("");
     try {
-      const r = await fetch("/api/kantoor/feedback/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ categorie: cat, bericht, magReageren: true, pagina: location.hash || location.pathname }) });
+      const r = await fetch("/api/kantoor/feedback/" + (location.pathname.startsWith("/team") ? "?als=monteur" : ""), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ categorie: cat, bericht, magReageren: true, pagina: location.hash || location.pathname }) });
       if (!r.ok) throw new Error();
       setKlaar(true); setBericht("");
       setTimeout(() => { setKlaar(false); setOpen(false); }, 2200);

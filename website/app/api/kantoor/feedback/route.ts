@@ -4,7 +4,7 @@ const FEEDBACK_URL = process.env.FEEDBACK_URL ?? "https://www.kozijnsoftware.nl/
 
 /** Feedback uit de kantoor-app. Gaat via de server door naar kozijnsoftware.nl (met een gedeeld geheim), zodat Tom het ziet in zijn admin. */
 export async function POST(req: Request) {
-  const s = await sessie();
+  const s = await sessie(new URL(req.url).searchParams.get("als") === "monteur");
   if (!s) return Response.json({ error: "Niet ingelogd." }, { status: 401 });
   const geheim = process.env.FEEDBACK_SECRET;
   if (!geheim) return Response.json({ error: "Feedback is niet ingesteld." }, { status: 503 });

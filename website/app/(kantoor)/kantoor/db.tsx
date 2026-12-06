@@ -12,13 +12,15 @@ const luisteraars = new Set<() => void>();
 const zend = () => luisteraars.forEach((f) => f());
 const zetStaat = (n: Partial<Staat>) => { staat = { ...staat, ...n }; zend(); };
 
+/** Op bartmooi.nl/team gedraag je je als monteur, ook als Barts inlog nog in de browser staat. */
+const modus = () => (typeof location !== "undefined" && location.pathname.startsWith("/team") ? "?als=monteur" : "");
 let bezigMetSchrijven = 0;
 let gestart = false;
 
 export async function laad() {
   if (bezigMetSchrijven > 0) return;
   try {
-    const r = await fetch("/api/kantoor/data/", { cache: "no-store" });
+    const r = await fetch("/api/kantoor/data/" + modus(), { cache: "no-store" });
     const j = await r.json();
     if (bezigMetSchrijven > 0) return;
     zetStaat({ geladen: true, rol: j.rol ?? null, naam: j.naam ?? null, docs: j.docs ?? {}, fout: "" });
@@ -42,7 +44,7 @@ export function zetDoc(collectie: string, id: string, waarde: any | null) {
   if (waarde === null) delete nieuw[id]; else nieuw[id] = waarde;
   zetStaat({ docs: { ...staat.docs, [collectie]: nieuw } });
   bezigMetSchrijven++;
-  fetch("/api/kantoor/data/", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ collectie, id, waarde }) })
+  fetch("/api/kantoor/data/" + modus(), { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ collectie, id, waarde }) })
     .then(async (r) => { if (!r.ok) throw new Error((await r.json().catch(() => ({}))).fout || "Opslaan mislukt."); })
     .catch((e) => { zetStaat({ fout: e instanceof Error ? e.message : "Opslaan mislukt." }); })
     .finally(() => { bezigMetSchrijven--; if (bezigMetSchrijven === 0) laad(); });

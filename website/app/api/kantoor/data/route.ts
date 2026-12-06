@@ -9,8 +9,8 @@ type Docs = Record<string, Record<string, any>>;
 const GEHEIM = new Set(["pogingen"]);
 const ALLEEN_BART = new Set(["prijzen", "klantfacturen", "deeltoken"]);
 
-export async function GET() {
-  const s = await sessie();
+export async function GET(req: Request) {
+  const s = await sessie(new URL(req.url).searchParams.get("als") === "monteur");
   if (!s) return Response.json({ rol: null, naam: null, docs: {} }, { status: 401 });
   const rijen = await sql()`select collectie, id, waarde from k_doc`;
   const docs: Docs = {};
@@ -33,7 +33,7 @@ export async function GET() {
 }
 
 export async function PUT(req: Request) {
-  const s = await sessie();
+  const s = await sessie(new URL(req.url).searchParams.get("als") === "monteur");
   if (!s) return Response.json({ fout: "Niet ingelogd." }, { status: 401 });
   const tekst = await req.text();
   if (tekst.length > 3_000_000) return Response.json({ fout: "Te groot." }, { status: 413 });

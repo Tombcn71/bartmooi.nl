@@ -63,12 +63,12 @@ const T = {
   nl: {
     wie: "Wie ben jij?", monteur: "Monteur", bart: "Bart (kantoor)", week: "Week", dagen: ["Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag", "Zondag"],
     toevoegen: "Andere klant toevoegen", urenInvullen: "Uren invullen", vanBart: "Opdracht van Bart", route: "Route", nietGepland: "Niet ingepland", klant: "Klant", uur: "uur", min: "min", notitie: "Wat heb je gedaan?", totaal: "Totaal deze week", insturen: "Week insturen",
-    ingestuurd: "Ingestuurd. Bart ziet je uren nu.", goedgekeurd: "Goedgekeurd door Bart", wissel: "Andere persoon", geen: "Nog niets ingevuld",
+    anders: "Ander project", ingestuurd: "Ingestuurd. Bart ziet je uren nu.", goedgekeurd: "Goedgekeurd door Bart", wissel: "Andere persoon", geen: "Nog niets ingevuld",
   },
   pl: {
     wie: "Kim jesteś?", monteur: "Monter", bart: "Bart (biuro)", week: "Tydzień", dagen: ["Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota", "Niedziela"],
     toevoegen: "Dodaj innego klienta", urenInvullen: "Wpisz godziny", vanBart: "Zadanie od Barta", route: "Trasa", nietGepland: "Brak planu", klant: "Klient", uur: "godz.", min: "min", notitie: "Co zrobiłeś?", totaal: "Razem w tym tygodniu", insturen: "Wyślij tydzień",
-    ingestuurd: "Wysłano. Bart widzi teraz twoje godziny.", goedgekeurd: "Zatwierdzone przez Barta", wissel: "Inna osoba", geen: "Nic jeszcze nie wpisano",
+    anders: "Inny projekt", ingestuurd: "Wysłano. Bart widzi teraz twoje godziny.", goedgekeurd: "Zatwierdzone przez Barta", wissel: "Inna osoba", geen: "Nic jeszcze nie wpisano",
   },
 };
 
@@ -360,6 +360,8 @@ function Monteur({ naam, taal, setTaal, terug, data, bewaar, plan }: { naam: str
   const vast = week.goedgekeurd;
   // De opdracht van Bart staat ingeklapt; het pijltje klapt hem uit.
   const [uit, setUit] = useState<Record<number, boolean>>({});
+  // De projectkeuze bij de uren is verborgen zolang hij op het geplande project werkt.
+  const [ander, setAnder] = useState<Record<number, boolean>>({});
 
   return (
     <main className="mx-auto max-w-md space-y-3 p-4 pb-28">
@@ -391,11 +393,14 @@ function Monteur({ naam, taal, setTaal, terug, data, bewaar, plan }: { naam: str
               </div>
             )}
             {!gepland && regels.length === 0 && <p className="mb-2 text-sm text-slate-400">{t.nietGepland}</p>}
-            {regels.map(({ r, i }) => (
+            {regels.map(({ r, i }, pos) => {
+              const toonKeuze = !gepland || pos > 0 || r.klant !== gepland.klant || ander[i];
+              return (
               <div key={i} className="mb-3 space-y-2 border-b border-slate-100 pb-3 last:border-0">
-                <select disabled={vast} value={r.klant} onChange={(e) => zet(week.regels.map((x, j) => (j === i ? { ...x, klant: e.target.value } : x)))} className="w-full rounded-xl border border-slate-200 bg-white p-3 text-base">
+                {!toonKeuze && !vast && <button onClick={() => setAnder({ ...ander, [i]: true })} className="text-sm font-semibold text-[#1E5079] underline">{t.anders}</button>}
+                {toonKeuze && <select disabled={vast} value={r.klant} onChange={(e) => zet(week.regels.map((x, j) => (j === i ? { ...x, klant: e.target.value } : x)))} className="w-full rounded-xl border border-slate-200 bg-white p-3 text-base">
                   {(projecten.includes(r.klant) ? projecten : [r.klant, ...projecten]).map((kl) => <option key={kl}>{kl}</option>)}
-                </select>
+                </select>}
                 <div className="flex items-center gap-2">
                   <label className="flex items-center gap-2">
                     <input disabled={vast} inputMode="numeric" value={Math.floor(r.uren) || ""} placeholder="0"
@@ -415,7 +420,7 @@ function Monteur({ naam, taal, setTaal, terug, data, bewaar, plan }: { naam: str
                 </div>
                 <input disabled={vast} value={r.notitie} onChange={(e) => zet(week.regels.map((x, j) => (j === i ? { ...x, notitie: e.target.value } : x)))} placeholder={t.notitie} className="w-full rounded-xl border border-slate-200 p-3 text-base" />
               </div>
-            ))}
+            );})}
             {!vast && (
               <button onClick={() => zet([...week.regels, { dag, klant: regels.at(-1)?.r.klant ?? gepland?.klant ?? projecten[0] ?? "", uren: 8, notitie: "" }])} className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 p-3 text-sm font-semibold text-slate-600">
                 <Plus className="size-4" /> {gepland && regels.length === 0 ? t.urenInvullen : t.toevoegen}

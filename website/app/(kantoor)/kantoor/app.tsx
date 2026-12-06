@@ -360,6 +360,8 @@ function Monteur({ naam, taal, setTaal, terug, data, bewaar, plan }: { naam: str
   const vast = week.goedgekeurd;
   // De opdracht van Bart staat ingeklapt; het pijltje klapt hem uit.
   const [uit, setUit] = useState<Record<number, boolean>>({});
+  // Wissen vraagt eerst "zeker weten?": hier staat welke regel op bevestiging wacht.
+  const [wis, setWis] = useState<number | null>(null);
 
   return (
     <main className="mx-auto max-w-md space-y-3 p-4 pb-28">
@@ -412,8 +414,17 @@ function Monteur({ naam, taal, setTaal, terug, data, bewaar, plan }: { naam: str
                     </select>
                     <span className="text-sm text-slate-600">{t.min}</span>
                   </label>
-                  {!vast && <button onClick={() => zet(week.regels.filter((_, j) => j !== i))} aria-label={taal === "pl" ? "Usuń" : "Wissen"} title={taal === "pl" ? "Usuń" : "Wissen"} className="ml-auto grid size-12 shrink-0 place-items-center rounded-xl border-2 border-red-200 text-red-600 active:bg-red-50"><Trash2 className="size-5" /></button>}
+                  {!vast && <button onClick={() => setWis(wis === i ? null : i)} aria-label={taal === "pl" ? "Usuń" : "Wissen"} title={taal === "pl" ? "Usuń" : "Wissen"} className={`ml-auto grid size-9 shrink-0 place-items-center rounded-lg ${wis === i ? "bg-red-50 text-red-600" : "text-slate-400 hover:bg-red-50 hover:text-red-600"}`}><Trash2 className="size-5" /></button>}
                 </div>
+                {!vast && wis === i && (
+                  <div className="flex items-center justify-between gap-2 rounded-xl bg-red-50 p-2.5">
+                    <span className="text-sm font-semibold text-red-800">{taal === "pl" ? "Usunąć te godziny?" : "Deze uren wissen?"}</span>
+                    <span className="flex gap-2">
+                      <button onClick={() => { zet(week.regels.filter((_, j) => j !== i)); setWis(null); }} className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-bold text-white">{taal === "pl" ? "Tak" : "Ja"}</button>
+                      <button onClick={() => setWis(null)} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700">{taal === "pl" ? "Nie" : "Nee"}</button>
+                    </span>
+                  </div>
+                )}
                 <input disabled={vast} value={r.notitie} onChange={(e) => zet(week.regels.map((x, j) => (j === i ? { ...x, notitie: e.target.value } : x)))} placeholder={t.notitie} className="w-full rounded-xl border border-slate-200 p-3 text-base" />
               </div>
             );})}

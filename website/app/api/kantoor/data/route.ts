@@ -6,7 +6,7 @@ import { ontsleutel, sessie, sql, versleutel } from "@/kantoor-server";
  *  - Monteur (naam + pincode): alleen zijn eigen uren, planning, certificaten en facturen.
  */
 type Docs = Record<string, Record<string, any>>;
-const GEHEIM = new Set(["pogingen"]);
+const GEHEIM = new Set(["pogingen", "vertalingen"]);
 const ALLEEN_BART = new Set(["prijzen", "klantfacturen", "deeltoken"]);
 
 export async function GET(req: Request) {

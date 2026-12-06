@@ -6,6 +6,7 @@ import { Installeren } from "./installeren";
 import { Vertaal } from "./vertaal";
 import { FeedbackKnop } from "./feedback";
 import { Schil, type NavItem } from "./schil";
+import { Vertaald } from "./vertaald";
 import { FacturenKantoor, MijnFacturen, STANDAARD_TARIEF, maakFacturen, useBetaald, useProjectPrijs } from "./facturen";
 import { BarChart3, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, FolderKanban, HardHat, MapPin, Receipt, ShieldCheck, Users, X, Plus, Send, UserCog } from "lucide-react";
 
@@ -384,8 +385,8 @@ function Monteur({ naam, taal, setTaal, terug, data, bewaar, plan }: { naam: str
                   <MapPin className="mt-0.5 size-4 shrink-0" /><span className="flex-1">{gepland.klant}</span>
                   <ChevronDown className={`size-5 shrink-0 transition-transform ${uit[dag] ? "rotate-180" : ""}`} />
                 </button>
-                {uit[dag] && info[gepland.klant] && <p className="mt-1 text-sm text-slate-600">{info[gepland.klant]}</p>}
-                {uit[dag] && gepland.instructie && <p className="mt-1 text-sm text-slate-700"><span className="font-semibold">{t.vanBart}:</span> {gepland.instructie}</p>}
+                {uit[dag] && info[gepland.klant] && <p className="mt-1 text-sm text-slate-600"><Vertaald tekst={info[gepland.klant]} aan={taal === "pl"} /></p>}
+                {uit[dag] && gepland.instructie && <p className="mt-1 text-sm text-slate-700"><span className="font-semibold">{t.vanBart}:</span> <Vertaald tekst={gepland.instructie} aan={taal === "pl"} /></p>}
                 {uit[dag] && <a href={`https://maps.google.com/?q=${encodeURIComponent(gepland.klant.split(", ").slice(1).join(", ") + " Den Haag")}`} target="_blank" rel="noopener" className="mt-2 inline-block text-sm font-semibold text-[#1E5079] underline">{t.route}</a>}
               </div>
             )}

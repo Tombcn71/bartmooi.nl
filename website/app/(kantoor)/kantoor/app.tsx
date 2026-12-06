@@ -8,7 +8,7 @@ import { FeedbackKnop } from "./feedback";
 import { Schil, type NavItem } from "./schil";
 import { Vertaald } from "./vertaald";
 import { FacturenKantoor, MijnFacturen, STANDAARD_TARIEF, maakFacturen, useBetaald, useProjectPrijs } from "./facturen";
-import { BarChart3, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, FolderKanban, HardHat, MapPin, Receipt, ShieldCheck, Users, X, Plus, Send, UserCog } from "lucide-react";
+import { Trash2, BarChart3, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, FolderKanban, HardHat, MapPin, Receipt, ShieldCheck, Users, X, Plus, Send, UserCog } from "lucide-react";
 
 /*
  * Voorbeeld van de werkbonnen-app voor BartMooi: twee schermen.
@@ -360,8 +360,6 @@ function Monteur({ naam, taal, setTaal, terug, data, bewaar, plan }: { naam: str
   const vast = week.goedgekeurd;
   // De opdracht van Bart staat ingeklapt; het pijltje klapt hem uit.
   const [uit, setUit] = useState<Record<number, boolean>>({});
-  // De projectkeuze bij de uren is verborgen zolang hij op het geplande project werkt.
-  const [ander, setAnder] = useState<Record<number, boolean>>({});
 
   return (
     <main className="mx-auto max-w-md space-y-3 p-4 pb-28">
@@ -393,14 +391,12 @@ function Monteur({ naam, taal, setTaal, terug, data, bewaar, plan }: { naam: str
               </div>
             )}
             {!gepland && regels.length === 0 && <p className="mb-2 text-sm text-slate-400">{t.nietGepland}</p>}
-            {regels.map(({ r, i }, pos) => {
-              const toonKeuze = !gepland || pos > 0 || r.klant !== gepland.klant || ander[i];
+            {regels.map(({ r, i }) => {
               return (
               <div key={i} className="mb-3 space-y-2 border-b border-slate-100 pb-3 last:border-0">
-                {!toonKeuze && !vast && <button onClick={() => setAnder({ ...ander, [i]: true })} className="text-sm font-semibold text-[#1E5079] underline">{t.anders}</button>}
-                {toonKeuze && <select disabled={vast} value={r.klant} onChange={(e) => zet(week.regels.map((x, j) => (j === i ? { ...x, klant: e.target.value } : x)))} className="w-full rounded-xl border border-slate-200 bg-white p-3 text-base">
+                <select disabled={vast} value={r.klant} onChange={(e) => zet(week.regels.map((x, j) => (j === i ? { ...x, klant: e.target.value } : x)))} className="w-full rounded-xl border border-slate-200 bg-white p-3 text-base">
                   {(projecten.includes(r.klant) ? projecten : [r.klant, ...projecten]).map((kl) => <option key={kl}>{kl}</option>)}
-                </select>}
+                </select>
                 <div className="flex items-center gap-2">
                   <label className="flex items-center gap-2">
                     <input disabled={vast} inputMode="numeric" value={Math.floor(r.uren) || ""} placeholder="0"
@@ -416,7 +412,7 @@ function Monteur({ naam, taal, setTaal, terug, data, bewaar, plan }: { naam: str
                     </select>
                     <span className="text-sm text-slate-600">{t.min}</span>
                   </label>
-                  {!vast && <button onClick={() => zet(week.regels.filter((_, j) => j !== i))} className="ml-auto text-sm text-red-600">✕</button>}
+                  {!vast && <button onClick={() => zet(week.regels.filter((_, j) => j !== i))} aria-label={taal === "pl" ? "Usuń" : "Wissen"} title={taal === "pl" ? "Usuń" : "Wissen"} className="ml-auto grid size-12 shrink-0 place-items-center rounded-xl border-2 border-red-200 text-red-600 active:bg-red-50"><Trash2 className="size-5" /></button>}
                 </div>
                 <input disabled={vast} value={r.notitie} onChange={(e) => zet(week.regels.map((x, j) => (j === i ? { ...x, notitie: e.target.value } : x)))} placeholder={t.notitie} className="w-full rounded-xl border border-slate-200 p-3 text-base" />
               </div>

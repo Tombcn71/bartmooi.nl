@@ -5,7 +5,7 @@ import { MijnCertificaten, CertificatenKantoor } from "./certificaten";
 import { Installeren } from "./installeren";
 import { Vertaal } from "./vertaal";
 import { FeedbackKnop } from "./feedback";
-import { FacturenKantoor, MijnFacturen, STANDAARD_TARIEF, useProjectPrijs } from "./facturen";
+import { FacturenKantoor, MijnFacturen, STANDAARD_TARIEF, maakFacturen, useBetaald, useProjectPrijs } from "./facturen";
 import { Check, ChevronLeft, ChevronRight, HardHat, Home, MapPin, X, Plus, Send, UserCog } from "lucide-react";
 
 /*
@@ -207,11 +207,14 @@ function Inloggen({ taal, setTaal }: { taal: Taal; setTaal: (t: Taal) => void })
 }
 
 /* ---------- tabbladen ---------- */
-function Tabs<T extends string>({ tabs, actief, zet }: { tabs: [T, string][]; actief: T; zet: (t: T) => void }) {
+function Tabs<T extends string>({ tabs, actief, zet }: { tabs: [T, string, number?][]; actief: T; zet: (t: T) => void }) {
   return (
     <nav className="sticky top-0 z-10 -mx-4 flex gap-1 bg-[#f4f6f8]/95 px-4 py-2 backdrop-blur">
-      {tabs.map(([id, naam]) => (
-        <button key={id} onClick={() => zet(id)} className={`flex-1 rounded-xl px-3 py-2.5 text-sm font-bold ${actief === id ? "bg-[#1E5079] text-white" : "bg-white text-slate-700 shadow-sm"}`}>{naam}</button>
+      {tabs.map(([id, naam, aantal]) => (
+        <button key={id} onClick={() => zet(id)} className={`relative flex-1 rounded-xl px-3 py-2.5 text-sm font-bold ${actief === id ? "bg-[#1E5079] text-white" : "bg-white text-slate-700 shadow-sm"}`}>
+          {naam}
+          {!!aantal && <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-red-600 px-1 text-[11px] font-bold leading-5 text-white">{aantal}</span>}
+        </button>
       ))}
     </nav>
   );
@@ -238,12 +241,15 @@ function MonteurOmgeving(p: { naam: string; taal: Taal; setTaal: (t: Taal) => vo
 function KantoorOmgeving(p: { terug: () => void } & ReturnType<typeof useOpslag> & ReturnType<typeof usePlanning>) {
   const { team, leden } = useTeam();
   const { projecten } = useProjecten();
+  const [betaaldMap] = useBetaald();
+  const teGoedkeuren = Object.values(p.data).filter((w) => w.ingestuurd && !w.goedgekeurd).length;
+  const teBetalen = maakFacturen(p.data, leden).filter((f) => !betaaldMap[f.id]).length;
   const [hash, ga] = useHash();
   const tab = (["plan", "uren", "facturen", "cert", "projecten", "team"].includes(hash.split("/")[1]) ? hash.split("/")[1] : "plan") as "plan" | "uren" | "facturen" | "cert" | "projecten" | "team";
   const setTab = (t: string) => ga("kantoor/" + t);
   return (
     <div>
-      <div className="mx-auto max-w-6xl px-4 pt-4 md:px-8"><Tabs tabs={[["plan", "Planning"], ["uren", "Uren"], ["facturen", "Facturen"], ["cert", "Certificaten"], ["projecten", "Projecten"], ["team", "Team"]]} actief={tab} zet={setTab} /></div>
+      <div className="mx-auto max-w-6xl px-4 pt-4 md:px-8"><Tabs tabs={[["plan", "Planning"], ["uren", "Uren", teGoedkeuren], ["facturen", "Facturen", teBetalen], ["cert", "Certificaten"], ["projecten", "Projecten"], ["team", "Team"]]} actief={tab} zet={setTab} /></div>
       {tab === "facturen" ? <FacturenKantoor data={p.data} leden={leden} projecten={projecten} /> : tab === "team" ? <TeamBeheer /> : tab === "projecten" ? <ProjectBeheer /> : tab === "plan" ? <Planbord plan={p.plan} zetPlan={p.zetPlan} data={p.data} /> : tab === "uren" ? <Bart {...p} /> : <main className="mx-auto max-w-5xl space-y-4 p-4 md:p-8"><h1 className="text-2xl font-bold">Certificaten</h1><CertificatenKantoor monteurs={team} /></main>}
     </div>
   );

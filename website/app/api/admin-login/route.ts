@@ -15,6 +15,6 @@ export async function POST(req: Request) {
   const token = process.env.ADMIN_TOKEN;
   if (!goed || !token) return Response.json({ fout: "Niet ingesteld." }, { status: 503 });
   if (wachtwoord !== goed) return Response.json({ fout: "Wachtwoord klopt niet." }, { status: 401 });
-  (await cookies()).set("admin_token", token, { domain: DOMEIN, path: "/", httpOnly: true, secure: true, sameSite: "lax", maxAge: 60 * 60 * 24 * 90 });
+  (await cookies()).set("admin_token", token, { domain: DOMEIN, path: "/", httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 60 * 60 * 24 * 90 });
   return Response.json({ ok: true });
 }

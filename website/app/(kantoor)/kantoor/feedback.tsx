@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Send, X } from "lucide-react";
 
 const CATS = [
@@ -18,6 +18,8 @@ export function FeedbackKnop({ pl }: { pl: boolean }) {
   const [bezig, setBezig] = useState(false);
   const [klaar, setKlaar] = useState(false);
   const [fout, setFout] = useState("");
+  // Op de telefoon staat Feedback in het menu; dat knopje meldt zich hier.
+  useEffect(() => { const f = () => setOpen(true); addEventListener("bm-feedback", f); return () => removeEventListener("bm-feedback", f); }, []);
   const gekozen = CATS.find((c) => c.value === cat) ?? CATS[1];
 
   async function verstuur() {
@@ -34,7 +36,7 @@ export function FeedbackKnop({ pl }: { pl: boolean }) {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className="fixed right-0 top-1/2 z-40 -translate-y-1/2 rounded-l-xl bg-[#1E5079] px-1.5 py-3 text-[11px] font-bold tracking-wide text-white shadow-lg [writing-mode:vertical-rl]">{pl ? "Opinia" : "Feedback"}</button>
+      <button onClick={() => setOpen(true)} className="fixed right-0 top-1/2 z-40 hidden md:block -translate-y-1/2 rounded-l-xl bg-[#1E5079] px-1.5 py-3 text-[11px] font-bold tracking-wide text-white shadow-lg [writing-mode:vertical-rl]">{pl ? "Opinia" : "Feedback"}</button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 sm:items-center" onClick={() => setOpen(false)}>
           <div className="w-full max-w-md space-y-3 rounded-2xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>

@@ -5,8 +5,9 @@ import { MijnCertificaten, CertificatenKantoor } from "./certificaten";
 import { Installeren } from "./installeren";
 import { Vertaal } from "./vertaal";
 import { FeedbackKnop } from "./feedback";
+import { Schil, type NavItem } from "./schil";
 import { FacturenKantoor, MijnFacturen, STANDAARD_TARIEF, maakFacturen, useBetaald, useProjectPrijs } from "./facturen";
-import { Check, ChevronLeft, ChevronRight, HardHat, Home, MapPin, X, Plus, Send, UserCog } from "lucide-react";
+import { BarChart3, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, FolderKanban, HardHat, MapPin, Receipt, ShieldCheck, Users, X, Plus, Send, UserCog } from "lucide-react";
 
 /*
  * Voorbeeld van de werkbonnen-app voor BartMooi: twee schermen.
@@ -125,6 +126,9 @@ export default function Start() {
   useEffect(() => { try { const t = localStorage.getItem("bm-taal"); if (t === "nl" || t === "pl") zetTaal(t); } catch {} }, []);
   const setTaal = (t: Taal) => { zetTaal(t); try { localStorage.setItem("bm-taal", t); } catch {} };
   const opslag = { ...useOpslag(), ...usePlanning() };
+  const [betaaldMap] = useBetaald();
+  const teGoedkeuren = Object.values(opslag.data).filter((w) => w.ingestuurd && !w.goedgekeurd).length;
+  const teBetalen = maakFacturen(opslag.data, leden).filter((f) => !betaaldMap[f.id]).length;
 
   // Wie je bent bepaalt wat je ziet: Bart gaat naar het kantoor, een monteur naar zijn eigen scherm.
   useEffect(() => {
@@ -142,31 +146,54 @@ export default function Start() {
 
   if (!rol) return <Inloggen taal={taal} setTaal={setTaal} />;
 
-  return (
-    <Vertaal aan={rol.soort === "bart" && taal === "pl"}>
-      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 pt-3 md:px-8">
-        <button onClick={() => ga(bart ? "kantoor" : "monteur")} aria-label="Home" className="flex items-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-[#1E5079]"><Home className="size-4" /></button>
-        <button onClick={() => history.back()} aria-label="Terug" className="flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-[#1E5079]"><ChevronLeft className="size-4" /> {taal === "pl" ? "Wstecz" : "Terug"}</button>
-        <button onClick={() => history.forward()} aria-label="Vooruit" className="flex items-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-[#1E5079]"><ChevronRight className="size-4" /></button>
-        {bart && leden.length > 0 && (
-          <span className="ml-auto flex items-center gap-2">
-            {rol.soort === "monteur" && <button onClick={() => ga("kantoor")} className="flex items-center gap-1.5 rounded-xl bg-[#1E5079] px-3 py-2 text-sm font-semibold text-white"><UserCog className="size-4" /> Naar kantoor</button>}
-            <select value={rol.soort === "monteur" ? naam : ""} onChange={(e) => { if (e.target.value) { setBekijk(e.target.value); ga("monteur"); } }} aria-label="Bekijk als monteur" className="rounded-xl border border-[#1E5079] bg-white px-3 py-2 text-sm font-semibold text-[#1E5079]">
-              <option value="">Bekijk als monteur…</option>
-              {leden.map((l) => <option key={l.naam} value={l.naam}>{l.naam}</option>)}
-            </select>
-          </span>
-        )}
-        {rol.soort === "bart" && <TaalKnop taal={taal} setTaal={setTaal} />}
-        {!bart && <button onClick={uitloggen} className="ml-auto rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-600">{taal === "pl" ? "Wyloguj" : "Uitloggen"}</button>}
-      </div>
-      <FeedbackKnop pl={taal === "pl"} />
-      {s.fout && <p className="mx-auto mt-2 max-w-6xl px-4 text-sm font-semibold text-red-600 md:px-8">{s.fout}</p>}
-      {rol.soort === "monteur" ? (
-        <MonteurOmgeving naam={rol.naam} taal={taal} setTaal={setTaal} terug={() => ga("")} {...opslag} />
-      ) : (
-        <KantoorOmgeving terug={() => ga("")} {...opslag} />
+  const pl = taal === "pl";
+  const items: NavItem[] = rol.soort === "bart"
+    ? [
+        { id: "plan", label: "Planning", Icon: CalendarDays, groep: "Werk", onder: true },
+        { id: "uren", label: "Uren", Icon: Clock, badge: teGoedkeuren, groep: "Werk", onder: true },
+        { id: "facturen", label: "Facturen", Icon: Receipt, badge: teBetalen, groep: "Werk", onder: true },
+        { id: "projecten", label: "Projecten", Icon: FolderKanban, groep: "Beheer" },
+        { id: "team", label: "Team", Icon: Users, groep: "Beheer" },
+        { id: "cert", label: "Certificaten", Icon: ShieldCheck, groep: "Beheer" },
+      ]
+    : [
+        { id: "uren", label: pl ? "Godziny" : "Uren", Icon: Clock, onder: true },
+        { id: "overzicht", label: pl ? "Przegląd" : "Overzicht", Icon: BarChart3, onder: true },
+        { id: "cert", label: pl ? "Certyfikaty" : "Certificaten", Icon: ShieldCheck, onder: true },
+      ];
+  const deelNaam = rol.soort === "bart" ? "kantoor" : "monteur";
+  const gekozen = hash.split("/")[1];
+  const actief = items.some((i) => i.id === gekozen) ? gekozen : items[rol.soort === "bart" ? 0 : 0].id;
+  const voet = (
+    <>
+      {bart && leden.length > 0 && (
+        <>
+          {rol.soort === "monteur" && <button onClick={() => ga("kantoor")} className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#1E5079] px-3 py-2.5 text-sm font-semibold text-white"><UserCog className="size-4" /> Naar kantoor</button>}
+          <select value={rol.soort === "monteur" ? naam : ""} onChange={(e) => { if (e.target.value) { setBekijk(e.target.value); ga("monteur"); } }} aria-label="Bekijk als monteur" className="w-full rounded-xl border border-[#1E5079] bg-white px-3 py-2.5 text-sm font-semibold text-[#1E5079]">
+            <option value="">Bekijk als monteur…</option>
+            {leden.map((l) => <option key={l.naam} value={l.naam}>{l.naam}</option>)}
+          </select>
+        </>
       )}
+      <button onClick={() => dispatchEvent(new Event("bm-feedback"))} className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold text-slate-700 md:hidden">{pl ? "Opinia" : "Feedback"}</button>
+      <div className="flex items-center justify-between gap-2">
+        <TaalKnop taal={taal} setTaal={setTaal} />
+        {!bart && <button onClick={uitloggen} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-600">{pl ? "Wyloguj" : "Uitloggen"}</button>}
+      </div>
+    </>
+  );
+
+  return (
+    <Vertaal aan={rol.soort === "bart" && pl}>
+      <Schil items={items} actief={actief} kies={(id) => ga(`${deelNaam}/${id}`)} meer="Meer" voet={voet}>
+        <FeedbackKnop pl={pl} />
+        {s.fout && <p className="mx-auto mt-2 max-w-6xl px-4 text-sm font-semibold text-red-600 md:px-8">{s.fout}</p>}
+        {rol.soort === "monteur" ? (
+          <MonteurOmgeving naam={rol.naam} taal={taal} setTaal={setTaal} terug={() => ga("")} {...opslag} />
+        ) : (
+          <KantoorOmgeving terug={() => ga("")} {...opslag} />
+        )}
+      </Schil>
     </Vertaal>
   );
 }
@@ -230,7 +257,6 @@ function MonteurOmgeving(p: { naam: string; taal: Taal; setTaal: (t: Taal) => vo
   return (
     <div>
       <Installeren pl={pl} />
-      <div className="mx-auto max-w-md px-4 pt-4"><Tabs tabs={tabs} actief={tab} zet={setTab} /></div>
       {tab === "uren" && <Monteur {...p} />}
       {tab === "overzicht" && <main className="mx-auto max-w-md space-y-6 p-4"><MijnOverzicht naam={p.naam} taal={p.taal} data={p.data} /><MijnFacturen naam={p.naam} data={p.data} leden={leden} pl={pl} /></main>}
       {tab === "cert" && <main className="mx-auto max-w-md p-4"><MijnCertificaten naam={p.naam} pl={pl} /></main>}
@@ -249,7 +275,6 @@ function KantoorOmgeving(p: { terug: () => void } & ReturnType<typeof useOpslag>
   const setTab = (t: string) => ga("kantoor/" + t);
   return (
     <div>
-      <div className="mx-auto max-w-6xl px-4 pt-4 md:px-8"><Tabs tabs={[["plan", "Planning"], ["uren", "Uren", teGoedkeuren], ["facturen", "Facturen", teBetalen], ["cert", "Certificaten"], ["projecten", "Projecten"], ["team", "Team"]]} actief={tab} zet={setTab} /></div>
       {tab === "facturen" ? <FacturenKantoor data={p.data} leden={leden} projecten={projecten} /> : tab === "team" ? <TeamBeheer /> : tab === "projecten" ? <ProjectBeheer /> : tab === "plan" ? <Planbord plan={p.plan} zetPlan={p.zetPlan} data={p.data} /> : tab === "uren" ? <Bart {...p} /> : <main className="mx-auto max-w-5xl space-y-4 p-4 md:p-8"><h1 className="text-2xl font-bold">Certificaten</h1><CertificatenKantoor monteurs={team} /></main>}
     </div>
   );
@@ -427,8 +452,8 @@ function Bart({ terug, data, bewaar }: { terug: () => void } & ReturnType<typeof
       <div className="max-w-sm"><WeekKiezer maandag={maandag} setMaandag={setMaandag} label="Week" taal="nl" /></div>
 
       <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
-        <div className="grid grid-cols-[1fr_repeat(7,2.2rem)_3.5rem] items-center gap-1 border-b border-slate-200 px-3 py-2 text-xs font-semibold text-slate-500 md:grid-cols-[1fr_repeat(7,3rem)_4rem_9rem]">
-          <span>Monteur</span>{dagen.map((d) => <span key={d} className="text-center">{d}</span>)}<span className="text-right">Totaal</span><span className="hidden md:block" />
+        <div className="grid grid-cols-[repeat(7,1fr)_3.5rem] items-center gap-1 border-b border-slate-200 px-3 py-2 text-xs font-semibold text-slate-500 md:grid-cols-[1fr_repeat(7,3rem)_4rem_9rem]">
+          <span className="hidden md:block">Monteur</span>{dagen.map((d) => <span key={d} className="text-center">{d}</span>)}<span className="text-right">Totaal</span><span className="hidden md:block" />
         </div>
         {rijen.map(({ m, k, w }) => {
           const perDag = dagen.map((_, d) => (w?.regels ?? []).filter((r) => r.dag === d).reduce((s, r) => s + r.uren, 0));
@@ -436,8 +461,8 @@ function Bart({ terug, data, bewaar }: { terug: () => void } & ReturnType<typeof
           const status = w?.goedgekeurd ? ["Goedgekeurd", "bg-green-100 text-green-800"] : w?.ingestuurd ? ["Ingestuurd", "bg-amber-100 text-amber-800"] : totaal ? ["Bezig", "bg-slate-100 text-slate-600"] : ["Leeg", "bg-slate-50 text-slate-400"];
           return (
             <details key={m} className="border-b border-slate-100 last:border-0">
-              <summary className="grid cursor-pointer list-none grid-cols-[1fr_repeat(7,2.2rem)_3.5rem] items-center gap-1 px-3 py-3 text-sm hover:bg-slate-50 md:grid-cols-[1fr_repeat(7,3rem)_4rem_9rem] [&::-webkit-details-marker]:hidden">
-                <span className="truncate font-semibold">{m} <span className={`ml-1 rounded-full px-2 py-0.5 text-[10px] font-bold md:hidden ${status[1]}`}>{status[0] === "Goedgekeurd" && "✓ "}{status[0]}</span></span>
+              <summary className="grid cursor-pointer list-none grid-cols-[repeat(7,1fr)_3.5rem] items-center gap-1 px-3 py-3 text-sm hover:bg-slate-50 md:grid-cols-[1fr_repeat(7,3rem)_4rem_9rem] [&::-webkit-details-marker]:hidden">
+                <span className="col-span-full truncate font-semibold md:col-span-1">{m} <span className={`ml-1 rounded-full px-2 py-0.5 text-[10px] font-bold md:hidden ${status[1]}`}>{status[0] === "Goedgekeurd" && "✓ "}{status[0]}</span></span>
                 {perDag.map((u, i) => <span key={i} className="text-center tabular-nums text-slate-700">{u ? uurTekst(u) : "–"}</span>)}
                 <span className="text-right font-bold tabular-nums">{uurTekst(totaal)}</span>
                 <span className="hidden justify-end md:flex">

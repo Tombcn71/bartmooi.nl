@@ -43,6 +43,8 @@ export type Sessie = { rol: "bart" } | { rol: "monteur"; naam: string } | null;
 export async function sessie(alsMonteur = false): Promise<Sessie> {
   const c = await cookies();
   const admin = process.env.ADMIN_TOKEN;
+  // Lokaal testen (npm run dev) hoeft Bart niet in te loggen; op de echte site blijft de inlog verplicht.
+  if (!alsMonteur && process.env.NODE_ENV !== "production") return { rol: "bart" };
   if (!alsMonteur && admin && c.get("admin_token")?.value === admin) return { rol: "bart" };
   const v = c.get(COOKIE)?.value;
   if (!v) return null;

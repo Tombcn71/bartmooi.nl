@@ -1,3 +1,7 @@
 @import "tailwindcss";
 html, body { background: #f4f6f8; color: #0f172a; }
 body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+/* Op een telefoon mag het scherm nooit zijwaarts schuiven. */
+html, body { max-width: 100%; overflow-x: clip; overscroll-behavior-x: none; }
+body { position: relative; }

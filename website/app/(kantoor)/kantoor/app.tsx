@@ -4,6 +4,7 @@ import { login, logout, useKantoorDB, useMap, zetDoc } from "./db";
 import { MijnCertificaten, CertificatenKantoor } from "./certificaten";
 import { Installeren } from "./installeren";
 import { Vertaal } from "./vertaal";
+import { FeedbackKnop } from "./feedback";
 import { FacturenKantoor, MijnFacturen, STANDAARD_TARIEF, useProjectPrijs } from "./facturen";
 import { Check, ChevronLeft, ChevronRight, HardHat, Home, MapPin, X, Plus, Send, UserCog } from "lucide-react";
 
@@ -159,6 +160,7 @@ export default function Start() {
         {rol.soort === "bart" && <TaalKnop taal={taal} setTaal={setTaal} />}
         {!bart && <button onClick={uitloggen} className="ml-auto rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-600">{taal === "pl" ? "Wyloguj" : "Uitloggen"}</button>}
       </div>
+      <FeedbackKnop pl={taal === "pl"} />
       {s.fout && <p className="mx-auto mt-2 max-w-6xl px-4 text-sm font-semibold text-red-600 md:px-8">{s.fout}</p>}
       {rol.soort === "monteur" ? (
         <MonteurOmgeving naam={rol.naam} taal={taal} setTaal={setTaal} terug={() => ga("")} {...opslag} />

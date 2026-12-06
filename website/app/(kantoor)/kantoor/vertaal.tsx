@@ -41,7 +41,7 @@ const PL: Record<string, string> = {
   "Bedrijfsnaam": "Nazwa firmy",
   "Begindatum": "Data rozpoczęcia",
   "Bekijk als monteur": "Zobacz jako monter",
-  "Bekijk zoals de opdrachtgever": "Zobacz jak zleceniodawca",
+  "Preview": "Podgląd",
   "Betaal je monteurs": "Płacisz monterom",
   "Betaald": "Zapłacone",
   "Betalen": "Zapłać",

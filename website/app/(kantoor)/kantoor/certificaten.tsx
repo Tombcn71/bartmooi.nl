@@ -111,7 +111,7 @@ export function CertificatenKantoor({ monteurs }: { monteurs: string[] }) {
           <p className="truncate text-sm text-slate-600">{link}</p>
         </div>
         <button onClick={() => { navigator.clipboard?.writeText(link); setGekopieerd(true); setTimeout(() => setGekopieerd(false), 2000); }} className="flex items-center gap-1 rounded-xl bg-[#1E5079] px-4 py-2 text-sm font-bold text-white"><Copy className="size-4" /> {gekopieerd ? "Gekopieerd" : "Kopieer link"}</button>
-        <a href={link} target="_blank" className="flex items-center gap-1 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold"><ExternalLink className="size-4" /> Bekijk zoals de opdrachtgever</a>
+        <a href={link} target="_blank" className="flex items-center gap-1 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold"><ExternalLink className="size-4" /> Preview</a>
       </div>
       <CertLijst certs={certs} monteurs={monteurs} />
     </div>

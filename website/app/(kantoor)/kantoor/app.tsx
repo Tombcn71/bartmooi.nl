@@ -357,6 +357,8 @@ function Monteur({ naam, taal, setTaal, terug, data, bewaar, plan }: { naam: str
   const zet = (regels: Regel[]) => bewaar(k, { ...week, regels, ingestuurd: false });
   const totaal = week.regels.reduce((s, r) => s + r.uren, 0);
   const vast = week.goedgekeurd;
+  // De opdracht van Bart staat ingeklapt; het pijltje klapt hem uit.
+  const [uit, setUit] = useState<Record<number, boolean>>({});
 
   return (
     <main className="mx-auto max-w-md space-y-3 p-4 pb-28">
@@ -378,10 +380,13 @@ function Monteur({ naam, taal, setTaal, terug, data, bewaar, plan }: { naam: str
             </div>
             {gepland && (
               <div className="mb-3 rounded-xl bg-blue-50 p-3">
-                <p className="flex items-start gap-2 font-semibold text-[#1E5079]"><MapPin className="mt-0.5 size-4 shrink-0" /> {gepland.klant}</p>
-                {info[gepland.klant] && <p className="mt-1 text-sm text-slate-600">{info[gepland.klant]}</p>}
-                {gepland.instructie && <p className="mt-1 text-sm text-slate-700"><span className="font-semibold">{t.vanBart}:</span> {gepland.instructie}</p>}
-                <a href={`https://maps.google.com/?q=${encodeURIComponent(gepland.klant.split(", ").slice(1).join(", ") + " Den Haag")}`} target="_blank" rel="noopener" className="mt-2 inline-block text-sm font-semibold text-[#1E5079] underline">{t.route}</a>
+                <button onClick={() => setUit({ ...uit, [dag]: !uit[dag] })} aria-expanded={!!uit[dag]} className="flex w-full items-start gap-2 text-left font-semibold text-[#1E5079]">
+                  <MapPin className="mt-0.5 size-4 shrink-0" /><span className="flex-1">{gepland.klant}</span>
+                  <ChevronDown className={`size-5 shrink-0 transition-transform ${uit[dag] ? "rotate-180" : ""}`} />
+                </button>
+                {uit[dag] && info[gepland.klant] && <p className="mt-1 text-sm text-slate-600">{info[gepland.klant]}</p>}
+                {uit[dag] && gepland.instructie && <p className="mt-1 text-sm text-slate-700"><span className="font-semibold">{t.vanBart}:</span> {gepland.instructie}</p>}
+                {uit[dag] && <a href={`https://maps.google.com/?q=${encodeURIComponent(gepland.klant.split(", ").slice(1).join(", ") + " Den Haag")}`} target="_blank" rel="noopener" className="mt-2 inline-block text-sm font-semibold text-[#1E5079] underline">{t.route}</a>}
               </div>
             )}
             {!gepland && regels.length === 0 && <p className="mb-2 text-sm text-slate-400">{t.nietGepland}</p>}

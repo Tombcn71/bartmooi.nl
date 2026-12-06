@@ -102,7 +102,7 @@ export function CertificatenKantoor({ monteurs }: { monteurs: string[] }) {
   const [tokens] = useMap<{ token: string }>("deeltoken");
   const token = tokens["huidig"]?.token;
   useEffect(() => { if (!token) zetDoc("deeltoken", "huidig", { token: crypto.randomUUID().replace(/-/g, "") }); }, [token]);
-  const link = typeof window !== "undefined" ? `${window.location.origin}/deel?t=${token ?? ""}` : "/deel";
+  const link = typeof window !== "undefined" ? `${window.location.origin}${window.location.hostname.startsWith("kantoor.") ? "/deel" : "/kantoor/deel"}?t=${token ?? ""}` : "/deel";
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-4 shadow-sm">

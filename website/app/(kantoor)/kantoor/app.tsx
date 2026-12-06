@@ -82,8 +82,8 @@ function weeknummer(maandag: Date) {
   const jan4 = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
   return 1 + Math.round((d.getTime() - jan4.getTime()) / 86400000 / 7 - ((jan4.getUTCDay() + 6) % 7 - 3) / 7);
 }
-/** 7,5 → "7:30" */
-const uurTekst = (u: number) => `${Math.floor(u)}:${String(Math.round((u % 1) * 60)).padStart(2, "0")}`;
+/** 7,75 → "7u45" (een aantal uren, geen tijdstip) */
+const uurTekst = (u: number) => { const m = Math.round((u % 1) * 60); return `${Math.floor(u)}u${m ? String(m).padStart(2, "0") : ""}`; };
 const sleutel = (monteur: string, maandag: Date) => `${monteur}|${isoDag(maandag)}`;
 const datumKort = (d: Date, taal: Taal) => d.toLocaleDateString(taal === "pl" ? "pl-PL" : "nl-NL", { day: "numeric", month: "short" });
 

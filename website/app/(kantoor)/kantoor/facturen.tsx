@@ -29,7 +29,9 @@ export type Factuur = {
 };
 
 const eur = (n: number) => n.toLocaleString("nl-NL", { style: "currency", currency: "EUR" });
-const uurTekst = (u: number) => `${Math.floor(u)}:${String(Math.round((u % 1) * 60)).padStart(2, "0")}`;
+const uurTekst = (u: number) => { const m = Math.round((u % 1) * 60); return `${Math.floor(u)}u${m ? String(m).padStart(2, "0") : ""}`; };
+/** Op facturen: 7,75 uur (zo reken je met uren). */
+const uurDec = (u: number) => `${u.toLocaleString("nl-NL", { maximumFractionDigits: 2 })} uur`;
 const DAGEN = ["ma", "di", "wo", "do", "vr", "za", "zo"];
 
 function maandagUitSleutel(s: string) {
@@ -67,7 +69,7 @@ function factuurHtml(f: Factuur) {
   const l = f.lid;
   const rij = (r: Regel) => {
     const d = new Date(f.maandag); d.setDate(d.getDate() + r.dag);
-    return `<tr><td>${DAGEN[r.dag]} ${d.getDate()}-${d.getMonth() + 1}</td><td>${r.klant}</td><td class="r">${uurTekst(r.uren)}</td><td class="r">${eur(r.uren * f.tarief)}</td></tr>`;
+    return `<tr><td>${DAGEN[r.dag]} ${d.getDate()}-${d.getMonth() + 1}</td><td>${r.klant}</td><td class="r">${uurDec(r.uren)}</td><td class="r">${eur(r.uren * f.tarief)}</td></tr>`;
   };
   return `<!doctype html><html><head><meta charset="utf-8"><title>Factuur ${f.nummer}</title><style>
   body{font-family:system-ui,sans-serif;color:#0f172a;max-width:720px;margin:40px auto;padding:0 24px;font-size:14px}
@@ -78,7 +80,7 @@ function factuurHtml(f: Factuur) {
   <div class="kop"><div><b>Van</b><br>${l?.bedrijf || f.naam}<br>KvK ${l?.kvk || "-"}<br>Btw ${l?.btw || "-"}<br>IBAN ${l?.iban || "-"}</div>
   <div><b>Aan</b><br>${BART.bedrijf}<br>${BART.adres}${BART.kvk ? `<br>KvK ${BART.kvk}` : ""}${BART.btw ? `<br>Btw ${BART.btw}` : ""}${BART.telefoon ? `<br>${BART.telefoon}` : ""}${BART.email ? `<br>${BART.email}` : ""}</div></div>
   <table><tr><th>Dag</th><th>Project</th><th class="r">Uren</th><th class="r">Bedrag</th></tr>${f.regels.map(rij).join("")}
-  <tr class="tot"><td></td><td>Totaal (${eur(f.tarief)} per uur)</td><td class="r">${uurTekst(f.uren)}</td><td class="r">${eur(f.totaal)}</td></tr></table>
+  <tr class="tot"><td></td><td>Totaal (${eur(f.tarief)} per uur)</td><td class="r">${uurDec(f.uren)}</td><td class="r">${eur(f.totaal)}</td></tr></table>
   <p class="mute">Gemaakt uit de door ${BART.bedrijf} goedgekeurde uren. Graag betalen binnen 14 dagen op ${l?.iban || "het bekende rekeningnummer"} o.v.v. ${f.nummer}.</p>
   <script>onload=()=>print()</script></body></html>`;
 }
@@ -99,7 +101,7 @@ function FactuurVenster({ f, sluit, pl }: { f: Factuur; sluit: () => void; pl?: 
         </div>
         <div className="divide-y divide-slate-100 text-sm">
           {f.regels.map((r, i) => (
-            <div key={i} className="flex justify-between gap-3 py-2"><span><b>{DAGEN[r.dag]}</b> {r.klant.split(", ").slice(1).join(", ") || r.klant}</span><span className="shrink-0">{uurTekst(r.uren)} · {eur(r.uren * f.tarief)}</span></div>
+            <div key={i} className="flex justify-between gap-3 py-2"><span><b>{DAGEN[r.dag]}</b> {r.klant.split(", ").slice(1).join(", ") || r.klant}</span><span className="shrink-0">{uurDec(r.uren)} · {eur(r.uren * f.tarief)}</span></div>
           ))}
           <div className="flex justify-between py-2 font-bold"><span>{pl ? "Razem" : "Totaal"} ({eur(f.tarief)}/u)</span><span>{eur(f.totaal)}</span></div>
         </div>
@@ -355,7 +357,7 @@ export function FacturenKantoor({ data, leden, projecten }: { data: Record<strin
                   <div key={f.id} className="flex items-center gap-3 border-b border-slate-100 p-4 last:border-0">
                     <button onClick={() => setOpen(f)} className="min-w-0 flex-1 text-left">
                       <span className="block font-semibold">{f.lid?.bedrijf || f.naam}</span>
-                      <span className="text-sm text-slate-500">{f.naam} · {uurTekst(f.uren)} uur · {f.nummer}</span>
+                      <span className="text-sm text-slate-500">{f.naam} · {uurTekst(f.uren)} · {f.nummer}</span>
                     </button>
                     <span className="font-bold">{eur(f.totaal)}</span>
                     <button onClick={() => zetBetaald({ ...betaald, [f.id]: !betaald[f.id] })} className={`flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold ${betaald[f.id] ? "bg-green-100 text-green-800" : "border border-slate-300 text-slate-700"}`}>

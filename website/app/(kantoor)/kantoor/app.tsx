@@ -466,6 +466,10 @@ function Bart({ terug, data, bewaar }: { terug: () => void } & ReturnType<typeof
   return (
     <main className="mx-auto max-w-5xl space-y-4 p-4 md:p-8">
       <h1 className="text-2xl font-bold">Uren van de monteurs</h1>
+      <div className="flex items-center gap-3 rounded-2xl border border-[#1E5079]/20 bg-blue-50 p-3 text-sm font-medium leading-snug text-[#1E5079] md:p-4 md:text-base">
+        <span className="text-3xl leading-none" aria-hidden>👇</span>
+        <p>Tik op een monteur voor de details per dag.</p>
+      </div>
       <div className="max-w-sm"><WeekKiezer maandag={maandag} setMaandag={setMaandag} label="Week" taal="nl" /></div>
 
       <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
@@ -497,10 +501,6 @@ function Bart({ terug, data, bewaar }: { terug: () => void } & ReturnType<typeof
             </details>
           );
         })}
-      </div>
-      <div className="flex items-center gap-3 rounded-2xl border border-[#1E5079]/20 bg-blue-50 p-3 text-sm font-medium leading-snug text-[#1E5079] md:p-4 md:text-base">
-        <span className="text-3xl leading-none" aria-hidden>👆</span>
-        <p>Tik op een monteur voor de details per dag.</p>
       </div>
     </main>
   );
@@ -567,6 +567,10 @@ function Planbord({ plan, zetPlan, data }: ReturnType<typeof usePlanning> & { da
   return (
     <main className="mx-auto max-w-6xl space-y-4 p-4 md:p-8">
       <h1 className="text-2xl font-bold">Planning</h1>
+      <div className="flex items-center gap-3 rounded-2xl border border-[#1E5079]/20 bg-blue-50 p-3 text-sm font-medium leading-snug text-[#1E5079] md:p-4 md:text-base">
+        <span className="text-3xl leading-none" aria-hidden>👇</span>
+        <p>Tik op een vak om monteurs en een opdracht in te plannen. De monteur ziet het meteen op zijn telefoon.</p>
+      </div>
       <div className="max-w-sm"><WeekKiezer maandag={maandag} setMaandag={setMaandag} label="Week" taal="nl" /></div>
 
       {(() => {
@@ -632,10 +636,6 @@ function Planbord({ plan, zetPlan, data }: ReturnType<typeof usePlanning> & { da
             ))}
           </tbody>
         </table>
-      </div>
-      <div className="ml-36 flex items-center gap-3 rounded-2xl border border-[#1E5079]/20 bg-blue-50 p-3 text-sm font-medium leading-snug text-[#1E5079] md:ml-44 md:p-4 md:text-base">
-        <span className="text-3xl leading-none" aria-hidden>👆</span>
-        <p>Tik op een vak om monteurs en een opdracht in te plannen. De monteur ziet het meteen op zijn telefoon.</p>
       </div>
 
       {open && <PlanVenster klant={open.klant} dag={open.dag} maandag={maandag} plan={plan} zetPlan={zetPlan} sluit={() => setOpen(null)} />}

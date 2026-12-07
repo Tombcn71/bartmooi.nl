@@ -279,7 +279,7 @@ export function MijnFacturen({ naam, data, leden, pl }: { naam: string; data: Re
 function Wijzer({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-[#1E5079]/20 bg-blue-50 p-3 text-sm font-medium leading-snug text-[#1E5079] md:p-4 md:text-base">
-      <span className="text-3xl leading-none" aria-hidden>👆</span>
+      <span className="text-3xl leading-none" aria-hidden>👇</span>
       <p>{children}</p>
     </div>
   );
@@ -318,6 +318,9 @@ export function FacturenKantoor({ data, leden, projecten }: { data: Record<strin
           ))}
         </div>
       </div>
+      {deel === "alle" && <Wijzer>Tik op een factuur om hem te openen en als PDF te downloaden.</Wijzer>}
+      {deel === "in" && alle.length > 0 && <Wijzer>Heb je de monteur betaald in je bank? Tik op Betalen, dan staat de factuur op Betaald.</Wijzer>}
+      {deel === "project" && <Wijzer>Tik op Factuur maken om de factuur aan de opdrachtgever te maken en te versturen.</Wijzer>}
 
       {deel === "alle" && (() => {
         const rijen = [
@@ -347,7 +350,6 @@ export function FacturenKantoor({ data, leden, projecten }: { data: Record<strin
                 </button>
               ))}
             </div>
-            <Wijzer>Tik op een factuur om hem te openen en als PDF te downloaden.</Wijzer>
           </>
         );
       })()}
@@ -379,7 +381,6 @@ export function FacturenKantoor({ data, leden, projecten }: { data: Record<strin
               </section>
             );
           })}
-          {alle.length > 0 && <Wijzer>Heb je de monteur betaald in je bank? Tik op Betalen, dan staat de factuur op Betaald.</Wijzer>}
         </>
       )}
       {deel === "project" && (
@@ -417,9 +418,7 @@ export function FacturenKantoor({ data, leden, projecten }: { data: Record<strin
             </tbody>
           </table>
           <p className="border-t border-slate-100 p-3 text-xs text-slate-500">Factureer je = de prijs die je de opdrachtgever rekent (in te stellen bij Projecten). Betaal je monteurs = goedgekeurde uren × hun uurloon.</p>
-        </div>
-        <Wijzer>Tik op Factuur maken om de factuur aan de opdrachtgever te maken en te versturen.</Wijzer>
-        </div>
+        </div>        </div>
       )}
       {open && <FactuurVenster f={open} sluit={() => setOpen(null)} />}
       {maakVoor && <MaakKlantFactuur emailBegin={projectDocs[maakVoor]?.email ?? ""} project={maakVoor} prijs={klant[maakVoor] ?? 0} lijst={kf} opslaan={(f) => { zetKf([...kf, f]); setMaakVoor(null); setOpenKf(f.id); }} sluit={() => setMaakVoor(null)} />}

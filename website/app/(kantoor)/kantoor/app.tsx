@@ -499,7 +499,10 @@ function Bart({ terug, data, bewaar }: { terug: () => void } & ReturnType<typeof
           );
         })}
       </div>
-      <p className="text-xs text-slate-500">Tik op een monteur voor de details per dag.</p>
+      <div className="flex items-center gap-3 rounded-2xl border border-[#1E5079]/20 bg-blue-50 p-3 text-sm font-medium leading-snug text-[#1E5079] md:p-4 md:text-base">
+        <span className="text-3xl leading-none" aria-hidden>👆</span>
+        <p>Tik op een monteur voor de details per dag.</p>
+      </div>
     </main>
   );
 }
@@ -631,7 +634,10 @@ function Planbord({ plan, zetPlan, data }: ReturnType<typeof usePlanning> & { da
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-slate-500">Tik op een vak om monteurs en een opdracht in te plannen. De monteur ziet het meteen op zijn telefoon.</p>
+      <div className="ml-36 flex items-center gap-3 rounded-2xl border border-[#1E5079]/20 bg-blue-50 p-3 text-sm font-medium leading-snug text-[#1E5079] md:ml-44 md:p-4 md:text-base">
+        <span className="text-3xl leading-none" aria-hidden>👆</span>
+        <p>Tik op een vak om monteurs en een opdracht in te plannen. De monteur ziet het meteen op zijn telefoon.</p>
+      </div>
 
       {open && <PlanVenster klant={open.klant} dag={open.dag} maandag={maandag} plan={plan} zetPlan={zetPlan} sluit={() => setOpen(null)} />}
     </main>
@@ -809,6 +815,10 @@ function ProjectBeheer() {
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-4 md:p-8">
       <h1 className="text-2xl font-bold">Projecten</h1>
+      <div className="flex items-center gap-3 rounded-2xl border border-[#1E5079]/20 bg-blue-50 p-3 text-sm font-medium leading-snug text-[#1E5079] md:p-4 md:text-base">
+        <span className="text-3xl leading-none" aria-hidden>👇</span>
+        <p>Tik op een datum, de prijs of de omschrijving om ze aan te passen. Een nieuw project voeg je onderaan toe.</p>
+      </div>
       <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
         {projecten.length === 0 && <p className="p-4 text-slate-500">Nog geen projecten.</p>}
         {projecten.map((p) => {

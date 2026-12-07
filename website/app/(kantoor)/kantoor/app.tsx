@@ -169,13 +169,9 @@ export default function Start() {
   const rechts = (
     <>
       {bart && leden.length > 0 && (
-        <>
-          {rol.soort === "monteur" && <button onClick={() => ga("kantoor")} aria-label="Naar kantoor" className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#1E5079] text-white md:w-auto md:gap-1.5 md:px-3 md:text-sm md:font-semibold"><UserCog className="size-4" /><span className="hidden md:inline">Naar kantoor</span></button>}
-          <select value={rol.soort === "monteur" ? naam : ""} onChange={(e) => { if (e.target.value) { setBekijk(e.target.value); ga("monteur"); } }} aria-label="Bekijk als monteur" className="h-9 w-[5.75rem] rounded-lg border border-[#1E5079] bg-white px-1.5 text-xs font-semibold text-[#1E5079] md:w-auto md:px-3 md:text-sm">
-            <option value="">{typeof window !== "undefined" && window.innerWidth < 768 ? "Monteur…" : "Bekijk als monteur…"}</option>
-            {leden.map((l) => <option key={l.naam} value={l.naam}>{l.naam}</option>)}
-          </select>
-        </>
+        rol.soort === "bart"
+          ? <button onClick={() => ga("monteur")} className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#1E5079] px-2.5 text-xs font-semibold text-white md:px-3 md:text-sm"><HardHat className="size-4" /><span className="hidden sm:inline">Bekijk als monteur</span><span className="sm:hidden">Monteur</span></button>
+          : <button onClick={() => ga("kantoor")} className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#1E5079] px-2.5 text-xs font-semibold text-white md:px-3 md:text-sm"><UserCog className="size-4" /> Naar kantoor</button>
       )}
       <TaalKnop taal={taal} setTaal={setTaal} />
     </>

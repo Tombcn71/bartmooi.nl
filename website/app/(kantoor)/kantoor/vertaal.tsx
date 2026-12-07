@@ -3,6 +3,11 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 /* Kantoor van Bart in het Pools: alle vaste teksten worden vertaald, ingevulde dingen (namen, projecten, opdrachten) blijven zoals ze zijn. */
 const PL: Record<string, string> = {
+  "Hier beheer je je monteurs. Dit kun je doen:": "Tutaj zarządzasz monterami. Możesz:",
+  "Tik op het WhatsApp-logo om hem de link en pincode te sturen.": "Dotknij logo WhatsApp, aby wysłać mu link i PIN.",
+  "Tik op Bedrijfsgegevens om zijn uurloon en bedrijfsgegevens aan te passen.": "Dotknij Dane firmy, aby zmienić jego stawkę i dane firmy.",
+  "Tik op PL of NL om de taal van het bericht te kiezen.": "Dotknij PL lub NL, aby wybrać język wiadomości.",
+  "Iemand nieuw toevoegen doe je onderaan.": "Nową osobę dodasz na dole.",
   "Tik op een datum, de prijs of de omschrijving om ze aan te passen. Een nieuw project voeg je onderaan toe.": "Dotknij daty, ceny lub opisu, aby je zmienić. Nowy projekt dodasz na dole.",
   "Tik op een factuur om hem te openen en als PDF te downloaden.": "Dotknij faktury, aby ją otworzyć i pobrać jako PDF.",
   "Heb je de monteur betaald in je bank? Tik op Betalen, dan staat de factuur op Betaald.": "Zapłaciłeś monterowi w banku? Dotknij Zapłać, a faktura będzie oznaczona jako zapłacona.",

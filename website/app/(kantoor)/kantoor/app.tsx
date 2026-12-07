@@ -744,6 +744,18 @@ function TeamBeheer() {
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-4 md:p-8">
       <h1 className="text-2xl font-bold">Team</h1>
+      <div className="flex items-start gap-3 rounded-2xl border border-[#1E5079]/20 bg-blue-50 p-3 text-sm font-medium leading-snug text-[#1E5079] md:p-4 md:text-base">
+        <span className="text-3xl leading-none" aria-hidden>👇</span>
+        <div className="space-y-1">
+          <p>Hier beheer je je monteurs. Dit kun je doen:</p>
+          <ul className="list-disc space-y-0.5 pl-5">
+            <li>Tik op het WhatsApp-logo om hem de link en pincode te sturen.</li>
+            <li>Tik op Bedrijfsgegevens om zijn uurloon en bedrijfsgegevens aan te passen.</li>
+            <li>Tik op PL of NL om de taal van het bericht te kiezen.</li>
+            <li>Iemand nieuw toevoegen doe je onderaan.</li>
+          </ul>
+        </div>
+      </div>
       <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
         {leden.length === 0 && <div className="p-4"><p className="text-slate-500">Nog niemand in het team.</p><button onClick={laadVoorbeeld} className="mt-3 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-[#1E5079]">Voorbeeldgegevens laden</button></div>}
         {leden.map((l) => (

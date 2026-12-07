@@ -8,7 +8,7 @@ export type NavItem = { id: string; label: string; Icon: LucideIcon; badge?: num
 
 const LOGO = "https://offerte.bartmooi.nl/bartmooi-logo-1.png";
 
-export function Schil({ items, actief, kies, meer, voet, children }: { items: NavItem[]; actief: string; kies: (id: string) => void; meer: string; voet: ReactNode; children: ReactNode }) {
+export function Schil({ items, actief, kies, meer, voet, rechts, children }: { items: NavItem[]; actief: string; kies: (id: string) => void; meer: string; voet: ReactNode; rechts?: ReactNode; children: ReactNode }) {
   const [lade, setLade] = useState(false);
   const [dicht, setDicht] = useState(false);
   useEffect(() => { try { setDicht(localStorage.getItem("bm-zijbalk") === "dicht"); } catch {} }, []);
@@ -43,7 +43,8 @@ export function Schil({ items, actief, kies, meer, voet, children }: { items: Na
       <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-3">
         <button onClick={hamburger} aria-label="Menu" className="grid size-10 place-items-center rounded-lg text-slate-600 hover:bg-slate-100">{lade ? <X className="size-6" /> : <Menu className="size-6" />}</button>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={LOGO} alt="BartMooi" className="h-8 w-auto" />
+        <img src={LOGO} alt="BartMooi" className="h-6 w-auto md:h-8" />
+        <div className="ml-auto flex min-w-0 items-center gap-1.5 md:gap-2">{rechts}</div>
       </header>
       <div className="flex">
         <aside className={`sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 border-r border-slate-200 bg-white ${dicht ? "" : "md:block"}`}>{menu}</aside>

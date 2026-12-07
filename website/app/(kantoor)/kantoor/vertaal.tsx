@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 /* Kantoor van Bart in het Pools: alle vaste teksten worden vertaald, ingevulde dingen (namen, projecten, opdrachten) blijven zoals ze zijn. */
 const PL: Record<string, string> = {
+  "Monteur…": "Monter…",
   "Hier staan de certificaten van je monteurs. Dit kun je doen:": "Tutaj są certyfikaty Twoich monterów. Możesz:",
   "Tik op Kopieer link en stuur de link naar een opdrachtgever. Hij ziet dan alle certificaten en kan ze downloaden.": "Dotknij Kopiuj link i wyślij go zleceniodawcy. Zobaczy wszystkie certyfikaty i będzie mógł je pobrać.",
   "Een rood of oranje label betekent dat een certificaat verlopen is of binnenkort verloopt.": "Czerwona lub pomarańczowa etykieta oznacza, że certyfikat wygasł lub wkrótce wygasa.",

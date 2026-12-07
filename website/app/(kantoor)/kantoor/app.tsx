@@ -165,28 +165,31 @@ export default function Start() {
   const deelNaam = rol.soort === "bart" ? "kantoor" : "monteur";
   const gekozen = hash.split("/")[1];
   const actief = items.some((i) => i.id === gekozen) ? gekozen : items[rol.soort === "bart" ? 0 : 0].id;
-  const voet = (
+  // Rechtsboven in de kop: bekijken als monteur (alleen Bart) en de taalkeuze.
+  const rechts = (
     <>
       {bart && leden.length > 0 && (
         <>
-          {rol.soort === "monteur" && <button onClick={() => ga("kantoor")} className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#1E5079] px-3 py-2.5 text-sm font-semibold text-white"><UserCog className="size-4" /> Naar kantoor</button>}
-          <select value={rol.soort === "monteur" ? naam : ""} onChange={(e) => { if (e.target.value) { setBekijk(e.target.value); ga("monteur"); } }} aria-label="Bekijk als monteur" className="w-full rounded-xl border border-[#1E5079] bg-white px-3 py-2.5 text-sm font-semibold text-[#1E5079]">
-            <option value="">Bekijk als monteur…</option>
+          {rol.soort === "monteur" && <button onClick={() => ga("kantoor")} aria-label="Naar kantoor" className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#1E5079] text-white md:w-auto md:gap-1.5 md:px-3 md:text-sm md:font-semibold"><UserCog className="size-4" /><span className="hidden md:inline">Naar kantoor</span></button>}
+          <select value={rol.soort === "monteur" ? naam : ""} onChange={(e) => { if (e.target.value) { setBekijk(e.target.value); ga("monteur"); } }} aria-label="Bekijk als monteur" className="h-9 w-[5.75rem] rounded-lg border border-[#1E5079] bg-white px-1.5 text-xs font-semibold text-[#1E5079] md:w-auto md:px-3 md:text-sm">
+            <option value="">{typeof window !== "undefined" && window.innerWidth < 768 ? "Monteur…" : "Bekijk als monteur…"}</option>
             {leden.map((l) => <option key={l.naam} value={l.naam}>{l.naam}</option>)}
           </select>
         </>
       )}
+      <TaalKnop taal={taal} setTaal={setTaal} />
+    </>
+  );
+  const voet = (
+    <>
       <button onClick={() => dispatchEvent(new Event("bm-feedback"))} className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold text-slate-700 md:hidden">{pl ? "Opinia" : "Feedback"}</button>
-      <div className="flex items-center justify-between gap-2">
-        <TaalKnop taal={taal} setTaal={setTaal} />
-        {!bart && <button onClick={uitloggen} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-600">{pl ? "Wyloguj" : "Uitloggen"}</button>}
-      </div>
+      {!bart && <button onClick={uitloggen} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-600">{pl ? "Wyloguj" : "Uitloggen"}</button>}
     </>
   );
 
   return (
     <Vertaal aan={rol.soort === "bart" && pl}>
-      <Schil items={items} actief={actief} kies={(id) => ga(`${deelNaam}/${id}`)} meer="Meer" voet={voet}>
+      <Schil items={items} actief={actief} kies={(id) => ga(`${deelNaam}/${id}`)} meer="Meer" voet={voet} rechts={rechts}>
         <FeedbackKnop pl={pl} />
         {s.fout && <p className="mx-auto mt-2 max-w-6xl px-4 text-sm font-semibold text-red-600 md:px-8">{s.fout}</p>}
         {rol.soort === "monteur" ? (

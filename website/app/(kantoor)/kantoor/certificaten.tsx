@@ -105,6 +105,17 @@ export function CertificatenKantoor({ monteurs }: { monteurs: string[] }) {
   const link = typeof window !== "undefined" ? `${window.location.origin}${window.location.hostname.startsWith("kantoor.") ? "/deel" : "/kantoor/deel"}?t=${token ?? ""}` : "/deel";
   return (
     <div className="space-y-4">
+      <div className="flex items-start gap-3 rounded-2xl border border-[#1E5079]/20 bg-blue-50 p-3 text-sm font-medium leading-snug text-[#1E5079] md:p-4 md:text-base">
+        <span className="text-3xl leading-none" aria-hidden>👇</span>
+        <div className="space-y-1">
+          <p>Hier staan de certificaten van je monteurs. Dit kun je doen:</p>
+          <ul className="list-disc space-y-0.5 pl-5">
+            <li>Tik op Kopieer link en stuur de link naar een opdrachtgever. Hij ziet dan alle certificaten en kan ze downloaden.</li>
+            <li>Een rood of oranje label betekent dat een certificaat verlopen is of binnenkort verloopt.</li>
+            <li>De monteurs uploaden hun certificaten zelf in hun app.</li>
+          </ul>
+        </div>
+      </div>
       <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-4 shadow-sm">
         <div className="min-w-0 flex-1">
           <p className="font-bold">Link voor opdrachtgevers</p>

@@ -16,7 +16,7 @@ export function Contact() {
         <Container className="grid items-center gap-10 md:grid-cols-[479px_479px] md:justify-between">
           <div>
             <Eyebrow kleur="text-[#f08661]">{t("Contact")}</Eyebrow>
-            <H2 kleur="text-white" className="mt-3">{t("Neem contact met ons op")}</H2>
+            <H2 as="h1" kleur="text-white" className="mt-3">{t("Neem contact met ons op")}</H2>
             <p className="mt-5 pb-[22px] text-white/80">{t("Heeft u vragen of wilt u een gratis inmeting plannen? Neem contact met ons op. Wij reageren snel en helder.")}</p>
             <div className="mt-[20px] flex flex-wrap gap-x-[50px] gap-y-5">
               <Lnk href="mailto:info@bartmooi.nl" className="flex items-center gap-3"><span className={rondje}><Envelop /></span><span><span className="block text-[18px] font-bold leading-[28px] text-white">{t("Email")}</span><span className="block text-[16px] leading-[24px] text-white/80">{t("info@bartmooi.nl")}</span></span></Lnk>

@@ -3,7 +3,7 @@
 export const externeProfielen: string[] = [
   "https://www.facebook.com/bartmooinl/",
   "https://www.instagram.com/bartmooinl/",
-  // "https://g.page/...  (Google Bedrijfsprofiel)",
+  "https://maps.app.goo.gl/Zsb8vkPiAunogDoq5", // Google Bedrijfsprofiel
   // "https://nl.trustpilot.com/review/bartmooi.nl",
   // "https://www.kvk.nl/...  (KvK-profiel)",
 ];

@@ -78,7 +78,7 @@ export function Diensten() {
             {tt(diensten).map(([ico, titel, tekst], i) => (
               <Reveal as="li" key={titel} anim="fadeInUp" delay={[100, 200, 300, 400, 100, 200][i]} className="flex flex-col items-center gap-2.5 text-center md:flex-row md:text-left">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/img/${ico}`} alt="" loading="lazy" decoding="async" className="size-[98px] shrink-0 object-contain md:size-[86px] md:object-left-top" />
+                <img src={`/img/${ico}`} alt="BartMooi" aria-hidden="true" loading="lazy" decoding="async" className="size-[98px] shrink-0 object-contain md:size-[86px] md:object-left-top" />
                 <div>
                   <h3 className="text-[20.8px] font-bold leading-[25px] text-zwart">{titel}</h3>
                   <p className="mt-3.5 text-[16px] leading-[24px]">{tekst}</p>

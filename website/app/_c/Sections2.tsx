@@ -6,7 +6,7 @@ import { href, t, TB, tt } from "../_i18n";
 
 const cel = (img: string, titel: string, klasse: string, groot = false) => (
   <Lnk href="/projecten/" aria-label={t(titel)} className={`relative block overflow-hidden ${klasse}`}>
-    <Image src={`/img/${img}`} alt="" fill sizes="500px" className="object-cover" />
+    <Image src={`/img/${img}`} alt={t(titel)} fill sizes="500px" className="object-cover" />
     <Reveal as="span" anim="slideInLeft" className={`absolute bottom-0 left-0 bg-white px-6 font-bold text-zwart ${groot ? "py-[18px] text-[27.2px] leading-[33px]" : "py-[14px] text-[20.8px] leading-[25px]"}`}>{t(titel)}</Reveal>
   </Lnk>
 );
@@ -106,7 +106,7 @@ export function Cijfers() {
         {tt(cijfers).map(([img, getal, teken, label]) => (
           <div key={label} className="flex flex-col items-center border-b border-black/10 pb-10 text-center last:border-0 last:pb-0 md:border-0 md:pb-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/img/${img}`} alt="" width={70} height={70} className="h-[68px] w-auto md:h-[74px]" />
+            <img src={`/img/${img}`} alt="BartMooi" aria-hidden="true" width={70} height={70} className="h-[68px] w-auto md:h-[74px]" />
             <p className="mt-[30px] flex items-start text-[36.8px] font-bold leading-[47px] text-zwart"><Teller tot={Number(getal)} /><span className="mt-[-6px] text-[27.2px] text-blauw">{teken}</span></p>
             <p className="text-[20.8px] font-bold leading-[25px]">{label}</p>
           </div>
@@ -119,7 +119,7 @@ export function Cijfers() {
 export function Cta({ kop = "Gratis inmeting. Perfecte pasvorm.", regels = ["Onze specialisten komen bij je langs voor nauwkeurige inmeting en professioneel advies."], lijst = true, knop = "Plan een gratis inmeting", href = "/contact/", kopBreed = false }: { kop?: string; regels?: string[]; lijst?: boolean; knop?: string; href?: string; kopBreed?: boolean }) {
   return (
     <section className="relative bg-navy py-[72px] text-center">
-      <Image src="/img/bg-cta-02d.jpg" alt="" fill sizes="100vw" className="object-cover" />
+      <Image src="/img/bg-cta-02d.jpg" alt="BartMooi" aria-hidden="true" fill sizes="100vw" className="object-cover" />
       <Container className="relative max-w-[672px]">
         <Reveal anim="fadeInUp"><H2 kleur="text-white" className={`mx-auto ${kopBreed ? "max-w-[672px]" : "max-w-[560px]"}`}>{t(kop)}</H2></Reveal>
         <Reveal anim="fadeInUp">

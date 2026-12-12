@@ -18,7 +18,7 @@ export function Blog() {
           {posts.map((p, i) => (
             <Reveal key={p.slug} anim="fadeInUp" delay={(i % 2) * 100}>
               <Lnk href={postPad(p, taal)} className="block">
-                <div className="relative aspect-[3/2] overflow-hidden"><Image src={p.afbeelding} alt="" fill sizes="(min-width: 768px) 555px, 100vw" className="object-cover" {...(i === 0 ? { loading: "eager" as const, fetchPriority: "high" as const, priority: true } : {})} /></div>
+                <div className="relative aspect-[3/2] overflow-hidden"><Image src={p.afbeelding} alt={p.titel} fill sizes="(min-width: 768px) 555px, 100vw" className="object-cover" {...(i === 0 ? { loading: "eager" as const, fetchPriority: "high" as const, priority: true } : {})} /></div>
                 <h2 className="mt-5 text-[20.8px] font-bold leading-[25px] text-zwart">{p.titel}</h2>
                 <p className="mt-2 text-[16px] leading-[24px]">{p.datum}</p>
                 <p className="mt-3 text-[16px] leading-[24px]">{p.uittreksel}…</p>

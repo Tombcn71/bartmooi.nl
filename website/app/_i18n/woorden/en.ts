@@ -1,5 +1,11 @@
 // Vertalingen Nederlands -> Engels. Sleutel = de Nederlandse tekst zoals die in de code staat.
 export const en: Record<string, string> =  {
+ "Monteur van BartMooi aan het werk": "BartMooi installer at work",
+ "Monteur past een kozijn aan bij een woning": "Installer adjusting a window frame at a home",
+ "Timmerman boort in een kozijn": "Carpenter drilling into a window frame",
+ "Monteur plaatst een dakraam": "Installer fitting a roof window",
+ "Foto van een project van BartMooi": "Photo of a BartMooi project",
+ "Tevreden klant van BartMooi": "Satisfied BartMooi customer",
  "01 Gratis inmeting en advies": "01 Free measuring and advice",
  "02 Persoonlijke offerte": "02 Personal quote",
  "03 Productie op maat": "03 Made-to-measure production",

@@ -8,7 +8,7 @@ import { href, t, TB } from "../_i18n";
 export function Titel({ kop, tekst, klein = false, middel = false, pb }: { kop: string; tekst?: string; klein?: boolean; middel?: boolean; pb?: string }) {
   return (
     <section className={`relative bg-licht ${klein ? "pb-[40px] pt-[40px] md:pb-[56px] md:pt-[56px]" : middel ? "pb-[60px] pt-[48px] md:pb-[90px] md:pt-[110px]" : `pb-[90px] pt-[48px] ${pb ?? "md:pb-[252px]"} md:pt-[92px]`}`}>
-      <Image src="/img/bg-hero.jpg" alt="" fill sizes="100vw" quality={10} className="object-cover" loading="eager" />
+      <Image src="/img/bg-hero.jpg" alt="BartMooi" aria-hidden="true" fill sizes="100vw" quality={10} className="object-cover" loading="eager" />
       <Container className="relative max-w-[547px] text-center md:max-w-[547px]">
         <Direct anim="fadeInDown">
           <h1 className="text-[38.4px] font-bold leading-[46px] tracking-[-1.8px] text-zwart md:text-[64px] md:leading-[70.4px]">
@@ -30,7 +30,7 @@ export function DienstKaart({ icoon, titel, tekst, punten, vertraging = 0 }: { i
     <Reveal anim="fadeInUp" delay={vertraging} className="flex flex-col bg-white px-6 pb-[54px] pt-[44px] shadow-[0_0_30px_rgba(0,0,0,.08)] md:px-[47px]">
       <div className="flex items-center gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/img/${icoon}`} alt="" loading="lazy" decoding="async" className="size-[64px] shrink-0 object-contain object-left-top md:size-[117px]" />
+        <img src={`/img/${icoon}`} alt="BartMooi" aria-hidden="true" loading="lazy" decoding="async" className="size-[64px] shrink-0 object-contain object-left-top md:size-[117px]" />
         <div>
           <h2 className="text-[22px] font-bold leading-[1.2] text-zwart md:text-[27.2px] md:leading-[33px]">{t(titel)}</h2>
           <p className="mt-3">{t(tekst)}</p>

@@ -28,7 +28,7 @@ export function Specialist({ foto, belofte, eyebrow, kop, tekst, cijfers }: { fo
     <section className="pb-[60px] pt-[36px] md:pb-[99px]">
       <Container className="grid items-center gap-12 md:grid-cols-[456px_582px] md:justify-between">
         <div className="relative h-[279px] md:h-[500px]">
-          <div className="absolute inset-0 overflow-hidden rounded-t-[179px] md:rounded-t-[228px]"><Image src={foto} alt="" fill sizes="456px" className="object-cover" /></div>
+          <div className="absolute inset-0 overflow-hidden rounded-t-[179px] md:rounded-t-[228px]"><Image src={foto} alt={t("Monteur van BartMooi aan het werk")} fill sizes="456px" className="object-cover" /></div>
           <div className="absolute -bottom-[1px] left-[236px] hidden w-[238px] bg-oranje p-5 text-white md:block">
             <p className="text-[18px] font-bold leading-[23px]">{t(belofte[0])}</p>
             <p className="mt-2 text-[20px] font-medium leading-[28px]">{t(belofte[1])}</p>
@@ -71,9 +71,9 @@ export function Onderscheid({ eyebrow, kop, tekst, items }: { eyebrow: string; k
           </ul>
         </div>
         <div className="order-first flex flex-col gap-2.5 md:relative md:order-none md:block md:h-[840px] md:w-full md:max-w-[479px]">
-          <div className="relative h-[300px] overflow-hidden rounded-t-[179px] md:absolute md:inset-x-0 md:top-0 md:h-[500px] md:rounded-t-[239px]"><Image src="/img/workman-adjusting-window-frames-at-home-2021-10-13-18-27-58-utc.jpg" alt="" fill sizes="479px" className="object-cover" /></div>
-          <div className="relative h-[150px] md:absolute md:left-0 md:top-[520px] md:w-[239px]"><Image src="/img/the-carpenter-holds-the-drill-and-drills-the-windo-2021-08-31-12-07-23-utc.jpg" alt="" fill sizes="239px" className="object-cover" /></div>
-          <div className="relative h-[150px] md:absolute md:left-[10px] md:top-[690px] md:w-[239px]"><Image src="/img/assembling-fitting-a-roof-window-skylight-with-2021-12-08-17-22-53-utc.jpg" alt="" fill sizes="239px" className="object-cover" /></div>
+          <div className="relative h-[300px] overflow-hidden rounded-t-[179px] md:absolute md:inset-x-0 md:top-0 md:h-[500px] md:rounded-t-[239px]"><Image src="/img/workman-adjusting-window-frames-at-home-2021-10-13-18-27-58-utc.jpg" alt={t("Monteur past een kozijn aan bij een woning")} fill sizes="479px" className="object-cover" /></div>
+          <div className="relative h-[150px] md:absolute md:left-0 md:top-[520px] md:w-[239px]"><Image src="/img/the-carpenter-holds-the-drill-and-drills-the-windo-2021-08-31-12-07-23-utc.jpg" alt={t("Timmerman boort in een kozijn")} fill sizes="239px" className="object-cover" /></div>
+          <div className="relative h-[150px] md:absolute md:left-[10px] md:top-[690px] md:w-[239px]"><Image src="/img/assembling-fitting-a-roof-window-skylight-with-2021-12-08-17-22-53-utc.jpg" alt={t("Monteur plaatst een dakraam")} fill sizes="239px" className="object-cover" /></div>
         </div>
       </Container>
     </section>
@@ -88,7 +88,7 @@ export function Getuigenis({ eyebrow, kop, foto, citaat, naam, functie, cursief 
         <Eyebrow className="text-center">{t(eyebrow)}</Eyebrow>
         <Reveal anim="fadeInUp"><H2 className="mt-3 text-center md:h-[94px]"><TB>{kop}</TB></H2></Reveal>
         <Reveal anim="fadeInUp" delay={100} className="mt-2.5 grid bg-white md:grid-cols-[410px_1fr]">
-          <div className="relative min-h-[300px] md:min-h-[390px]"><Image src={foto} alt="" fill sizes="410px" className="object-cover" /></div>
+          <div className="relative min-h-[300px] md:min-h-[390px]"><Image src={foto} alt={t("Monteur van BartMooi aan het werk")} fill sizes="410px" className="object-cover" /></div>
           <div className="p-6 md:px-[49px] md:pt-[49px]">
             <span className="flex size-[57px] items-center justify-center rounded-full bg-blauw text-white" aria-hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z" /></svg></span>
             <p className={`mt-5 text-[18px] leading-[27px] text-zwart ${cursief ? "font-medium italic" : ""}`}>{t(citaat)}</p>

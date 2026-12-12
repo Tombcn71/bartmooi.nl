@@ -30,7 +30,7 @@ export function Home() {
             <Image src="/img/hero.jpg" alt={t("Monteur plaatst een deurslot")} fill sizes="(min-width: 768px) 513px, 332px" className="object-cover" priority loading="eager" fetchPriority="high" />
           </div>
           <Reveal anim="fadeInUp" className="absolute left-[481px] top-[521px] z-10 hidden h-[193px] w-[267px] items-center gap-4 bg-white pl-[51px] pr-5 shadow-[0_0_30px_rgba(0,0,0,.1)] md:flex">
-            <Image src="/img/home-vineyard-portrait-mature-woman-enjoying-day-vineyards-1024x1024.jpg" alt="" width={39} height={39} className="size-[39px] shrink-0 rounded-full object-cover" />
+            <Image src="/img/home-vineyard-portrait-mature-woman-enjoying-day-vineyards-1024x1024.jpg" alt={t("Tevreden klant van BartMooi")} width={39} height={39} className="size-[39px] shrink-0 rounded-full object-cover" />
             <p className="text-[18px] font-medium leading-[23px] text-zwart">{t("“Alles netjes afgewerkt en ontzettend blij!”")}</p>
           </Reveal>
           <div className="absolute left-[1009px] top-[328px] z-10 hidden md:flex h-[110px] w-[200px] flex-col items-center justify-center bg-oranje text-white shadow-[-14px_14px_0_0_#184061]">

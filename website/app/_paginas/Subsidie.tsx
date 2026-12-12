@@ -37,7 +37,7 @@ export function Subsidie() {
       <Schema pad="/subsidie/" kruimel={[["Home", "/"], ["Subsidie", "/subsidie/"]]} extra={[dienst("Hulp bij subsidie voor kozijnen en deuren", "Wij adviseren welke oplossingen voldoen aan de subsidievoorwaarden, informeren welke documenten nodig zijn voor de aanvraag en leveren de technische specificaties."), { "@type": "FAQPage", mainEntity: faqSubsidie.map(({ v, a }) => ({ "@type": "Question", name: v, acceptedAnswer: { "@type": "Answer", text: a } })) }]} />
       <JsonLd data={kruimel([["Home", "/"], ["Subsidie", "/subsidie/"]])} />
       <section className="relative bg-licht pb-[60px] pt-[40px] md:pb-[83px] md:pt-[92px]">
-        <Image src="/img/bg-hero.jpg" alt="" fill sizes="100vw" quality={10} className="object-cover" loading="eager" />
+        <Image src="/img/bg-hero.jpg" alt="BartMooi" aria-hidden="true" fill sizes="100vw" quality={10} className="object-cover" loading="eager" />
         <Container className="relative grid items-start gap-10 md:grid-cols-[526px_513px] md:justify-between">
           <div className="text-center md:text-left">
             <Direct anim="fadeInDown">
@@ -47,7 +47,7 @@ export function Subsidie() {
             <Knop href="/contact/" className="mt-5">{t("Plan een gratis adviesgesprek")}</Knop>
           </div>
           <div className="relative mx-auto h-[300px] w-full max-w-[513px] overflow-hidden rounded-t-[200px] md:h-[400px] md:rounded-t-[256px]">
-            <Image src="/img/workman-adjusting-window-frames-at-home-2021-10-13-18-27-58-utc.jpg" alt="" fill sizes="(min-width: 768px) 513px, 100vw" className="object-cover" priority loading="eager" fetchPriority="high" />
+            <Image src="/img/workman-adjusting-window-frames-at-home-2021-10-13-18-27-58-utc.jpg" alt={t("Monteur past een kozijn aan bij een woning")} fill sizes="(min-width: 768px) 513px, 100vw" className="object-cover" priority loading="eager" fetchPriority="high" />
           </div>
         </Container>
       </section>
@@ -89,7 +89,7 @@ export function Subsidie() {
         <Container className="grid items-start gap-12 md:grid-cols-[456px_582px] md:justify-between">
           <div className="relative h-[300px] md:h-[500px]">
             <div className="absolute inset-0 overflow-hidden rounded-t-[200px] md:rounded-t-[228px]">
-              <Image src="/img/workman-adjusting-window-frames-at-home-2021-09-02-09-19-19-utc-1-956x1024.jpg" alt="" fill sizes="456px" className="object-cover" />
+              <Image src="/img/workman-adjusting-window-frames-at-home-2021-09-02-09-19-19-utc-1-956x1024.jpg" alt={t("Monteur past een kozijn aan bij een woning")} fill sizes="456px" className="object-cover" />
             </div>
             <div className="absolute -bottom-[1px] left-[236px] hidden w-[238px] bg-oranje p-5 text-center text-white md:block">
               <p className="flex items-start justify-center text-[48px] font-bold leading-[58px]"><Teller tot={15} /><span className="mt-1 text-[27.2px]">+</span></p>
@@ -119,7 +119,7 @@ export function Subsidie() {
           <div className="mt-[46px] grid grid-cols-2 gap-4 md:mx-[8px] md:grid-cols-[208px_462px_191px_191px] md:grid-rows-[200px_200px] md:gap-x-4 md:gap-y-5">
             {galerij.map(([f, plek]) => (
               <div key={f} className={`relative h-[180px] overflow-hidden md:h-auto ${plek}`}>
-                <Image src={`/img/${f}`} alt="" fill sizes="462px" className="object-cover" />
+                <Image src={`/img/${f}`} alt={t("Foto van een project van BartMooi")} fill sizes="462px" className="object-cover" />
               </div>
             ))}
           </div>

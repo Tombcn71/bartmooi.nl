@@ -1,5 +1,11 @@
 // Übersetzungen Niederländisch -> Deutsch. Schlüssel = der niederländische Text wie im Code.
 export const de: Record<string, string> =  {
+ "Monteur van BartMooi aan het werk": "BartMooi-Monteur bei der Arbeit",
+ "Monteur past een kozijn aan bij een woning": "Monteur passt einen Fensterrahmen an einem Haus an",
+ "Timmerman boort in een kozijn": "Tischler bohrt in einen Fensterrahmen",
+ "Monteur plaatst een dakraam": "Monteur setzt ein Dachfenster ein",
+ "Foto van een project van BartMooi": "Foto eines BartMooi-Projekts",
+ "Tevreden klant van BartMooi": "Zufriedener BartMooi-Kunde",
  "01 Gratis inmeting en advies": "01 Kostenloses Aufmaß und Beratung",
  "02 Persoonlijke offerte": "02 Persönliches Angebot",
  "03 Productie op maat": "03 Fertigung nach Maß",

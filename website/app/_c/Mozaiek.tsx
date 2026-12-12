@@ -8,7 +8,7 @@ export type Cel = { foto: string; titel: string; positie?: string };
 function Vak({ cel, groot = false, className = "", eerste = false }: { cel: Cel; groot?: boolean; className?: string; eerste?: boolean }) {
   return (
     <Lnk href="/projecten/" aria-label={t(cel.titel)} className={`relative block overflow-hidden ${className}`}>
-      <Image src={`/img/${cel.foto}`} alt="" fill sizes="(min-width: 768px) 500px, 92vw" quality={eerste ? 45 : 60} className={`object-cover ${cel.positie ?? ""}`} {...(eerste ? { priority: true, loading: "eager" as const, fetchPriority: "high" as const } : {})} />
+      <Image src={`/img/${cel.foto}`} alt={t(cel.titel)} fill sizes="(min-width: 768px) 500px, 92vw" quality={eerste ? 45 : 60} className={`object-cover ${cel.positie ?? ""}`} {...(eerste ? { priority: true, loading: "eager" as const, fetchPriority: "high" as const } : {})} />
       <Reveal as="span" anim="slideInLeft" className={`absolute bottom-0 left-0 bg-white px-6 font-bold text-zwart ${groot ? "py-[18px] text-[27.2px] leading-[33px]" : "py-[14px] text-[20.8px] leading-[25px]"}`}>{t(cel.titel)}</Reveal>
     </Lnk>
   );

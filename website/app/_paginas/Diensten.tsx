@@ -50,7 +50,7 @@ export async function Diensten() {
               <Image src="/img/builder-mounting-balcony-fence-2021-12-09-03-19-47-utc-1.jpg" alt={t("Monteur plaatst een kozijn")} fill sizes="570px" className="object-cover" />
             </div>
             <Reveal anim="fadeInUp" delay={100} className="absolute -left-4 bottom-[-40px] flex w-[314px] max-w-[92%] items-center gap-4 bg-oranje p-6 text-white md:-left-[1px] md:bottom-[-60px] md:-translate-x-[45px]">
-              <Image src="/img/home-vineyard-portrait-mature-woman-enjoying-day-vineyards-1024x1024.jpg" alt="" width={68} height={68} className="size-[68px] shrink-0 rounded-full border-2 border-white object-cover" />
+              <Image src="/img/home-vineyard-portrait-mature-woman-enjoying-day-vineyards-1024x1024.jpg" alt={t("Tevreden klant van BartMooi")} width={68} height={68} className="size-[68px] shrink-0 rounded-full border-2 border-white object-cover" />
               <p className="text-[20px] font-medium leading-[30px]">{t("„De beste service die we ooit hebben gehad.”")}</p>
             </Reveal>
           </div>

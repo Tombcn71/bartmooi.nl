@@ -1,5 +1,11 @@
 // Tłumaczenia niderlandzki -> polski. Klucz = tekst niderlandzki, tak jak w kodzie.
 export const pl: Record<string, string> =  {
+ "Monteur van BartMooi aan het werk": "Monter BartMooi przy pracy",
+ "Monteur past een kozijn aan bij een woning": "Monter dopasowuje ramę okienną w domu",
+ "Timmerman boort in een kozijn": "Stolarz wierci w ramie okiennej",
+ "Monteur plaatst een dakraam": "Monter montuje okno dachowe",
+ "Foto van een project van BartMooi": "Zdjęcie realizacji BartMooi",
+ "Tevreden klant van BartMooi": "Zadowolony klient BartMooi",
  "01 Gratis inmeting en advies": "01 Bezpłatny pomiar i doradztwo",
  "02 Persoonlijke offerte": "02 Indywidualna oferta",
  "03 Productie op maat": "03 Produkcja na wymiar",

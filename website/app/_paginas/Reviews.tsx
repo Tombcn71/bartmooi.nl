@@ -44,7 +44,7 @@ export function Reviews() {
         <Container className="grid max-w-[1120px] gap-10 md:grid-cols-3 md:gap-0">
           {tt(cijfers).map(([img, n, teken, label]) => (
             <div key={label} className="flex flex-col items-center text-center md:border-l md:border-white/15 md:first:border-0">
-              <Image src={`/img/${img}`} alt="" width={97} height={97} unoptimized />
+              <Image src={`/img/${img}`} alt="BartMooi" aria-hidden="true" width={97} height={97} unoptimized />
               <p className="mt-[22px] flex items-start text-[48px] font-bold leading-[58px]"><Teller tot={n} /><span className="mt-1 text-[36.8px] text-[#f08661]">{teken}</span></p>
               <p className="text-[20px] font-medium leading-[30px] text-white/80">{label}</p>
             </div>
